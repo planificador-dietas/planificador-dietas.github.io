@@ -7,3 +7,8 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "718006785423",
   appId: "1:718006785423:web:cc63d81c6431248227e7fa"
 };
+
+// Clave PÚBLICA de reCAPTCHA v3 para App Check (protege la IA contra abusos; no es secreta).
+window.APP_CHECK_KEY = "6LehUE0uAAAAALYccUrww7n6od1E_ux5ESG05rev";
+// Modelo de IA (Gemini, nivel gratuito).
+window.IA_MODEL = "gemini-3.8-flash";
