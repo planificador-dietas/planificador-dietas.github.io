@@ -2,8 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-XvliJhRl93U3n/x8Cl/aOo+p3BiPW12kvPYw7VrOv7U=' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificador de dietas</title>
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b5563">
 <meta name="referrer" content="no-referrer">
@@ -41,7 +45,7 @@ header::after{opacity:.45}
 .bkin{background:var(--card2);border:2px solid var(--a);border-radius:18px;padding:16px;display:grid;gap:10px;box-shadow:0 10px 30px #0b556333}
 </style>
 <div id="login" class="login" hidden>
- <form class="card" id="loginForm" onsubmit="return false">
+ <form class="card" id="loginForm">
   <h2>Planificador de dietas</h2>
   <div id="lMain">
    <p class="hint">Entra con tu cuenta de dietista. Cada dietista ve solo sus pacientes.</p>
@@ -156,7 +160,7 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
 .note{background:var(--t2);border-radius:14px;padding:10px 14px}
 </style>
 <div class="layout">
-<form class="book" id="f" autocomplete="off" onsubmit="return false">
+<form class="book" id="f" autocomplete="off">
 
  <section class="sheet on" data-step="0">
   <h2>¿Quién es tu paciente?</h2>
@@ -286,7 +290,7 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
   <div id="prog"></div>
  </section>
 
- <div class="navb"><button class="btn s" type="button" id="bPrev">← Anterior</button><button class="btn t" type="button" id="bNext">Siguiente →</button></div>
+ <div class="navb"><button class="btn s" type="button" id="bPrev">Anterior</button><button class="btn t" type="button" id="bNext">Siguiente</button></div>
 </form>
 
 <style>
@@ -843,7 +847,7 @@ function cleanComposition(raw){if(!raw||raw.version!==1||!Array.isArray(raw.alim
 function compositionDay(d){const totals=Object.fromEntries(NUTRI_KEYS.map(k=>[k,0])),missing=Object.fromEntries(NUTRI_KEYS.map(k=>[k,new Set()]));let count=0,matched=0;d.meals.forEach(m=>m.items.forEach(it=>it.ing.forEach(([t,,o,ints])=>{count++;const r=o&&composition.get(o.t+'|'+(o.m||'g'));if(r)matched++;for(const k of NUTRI_KEYS){if(r&&r[k]!=null)totals[k]+=r[k]*qty(o,ints)/100;else missing[k].add(t)}})));return {totals,missing,count,matched};}
 function compositionReport(week){if(!composition.size)return '<p class="hint">Sin catálogo de composición importado. Se usan exclusivamente estimaciones de intercambios.</p>';const days=week.map(compositionDay);return `<p class="hint">Registros importados: ${composition.size}. Debes verificar fuente, estado crudo/cocido y equivalencias. Un guion indica información incompleta; los datos faltantes no se tratan como cero.</p><div class="scroll"><table><thead><tr><th>Día</th><th>Cobertura</th>${['kcal','HC (g)','P (g)','G (g)','Fibra (g)','Na (mg)','K (mg)','P (mg)','Ca (mg)','Fe (mg)'].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${days.map((r,i)=>`<tr><td>${DAYS[i]}</td><td>${r.matched}/${r.count}</td>${NUTRI_KEYS.map(k=>`<td class="n">${r.count&&!r.missing[k].size?fmt(r.totals[k],1):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">Fuentes declaradas: ${[...new Set([...composition.values()].map(x=>x.fuente))].map(esc).join(' · ')}</p>`;}
 function compositionPanel(){return `<details class="blk" id="compositionPanel" ${composition.size?'open':''}><summary><strong>Composición de alimentos (opcional, avanzado)</strong></summary><p class="hint">Importa datos contrastados por 100 g o 100 ml en el formato documentado. No se inventan valores ni se sustituyen datos ausentes por cero. Se conservan en memoria durante esta sesión.</p><div class="tools"><label>Catálogo JSON<input type="file" id="compositionFile" accept="application/json,.json"></label><button class="btn s" type="button" id="clearComposition">Quitar catálogo</button><button class="btn s" type="button" id="exportCatalog">Descargar lista de alimentos</button></div><span class="hint" role="status" id="compositionMsg"></span>${compositionReport(last.week)}</details>`;}
-function wireComposition(){const file=$('compositionFile');file.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>5000000)throw Error('Archivo demasiado grande');const result=cleanComposition(JSON.parse(await f.text()));composition=result;render();$('compositionMsg').textContent='Catálogo cargado: '+result.size+' registros.'}catch(err){if($('compositionMsg'))$('compositionMsg').textContent=err.message}};$('clearComposition').onclick=()=>{composition=new Map();render()};$('exportCatalog').onclick=()=>{const catalog=[...new Map(Object.values(P).flat().map(o=>[o.t+'|'+(o.m||'g'),{nombre:o.t,unidad:o.m||'g',fuente:'',codigo:'',estado:o.st||(o.raw?'crudo':'por verificar'),...Object.fromEntries(NUTRI_KEYS.map(k=>[k,null]))}])).values()];downloadBlob(new Blob([JSON.stringify({version:1,alimentos:catalog},null,2)],{type:'application/json'}),'plantilla-composicion.json')};}
+function wireComposition(){const file=$('compositionFile');file.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(!/\.json$/i.test(f.name)||(f.type&&!/json/.test(f.type)))throw Error('Solo se aceptan archivos .json');if(f.size>5000000)throw Error('Archivo demasiado grande (máximo 5 MB)');const result=cleanComposition(JSON.parse(await f.text()));composition=result;render();$('compositionMsg').textContent='Catálogo cargado: '+result.size+' registros.'}catch(err){if($('compositionMsg'))$('compositionMsg').textContent=err.message}};$('clearComposition').onclick=()=>{composition=new Map();render()};$('exportCatalog').onclick=()=>{const catalog=[...new Map(Object.values(P).flat().map(o=>[o.t+'|'+(o.m||'g'),{nombre:o.t,unidad:o.m||'g',fuente:'',codigo:'',estado:o.st||(o.raw?'crudo':'por verificar'),...Object.fromEntries(NUTRI_KEYS.map(k=>[k,null]))}])).values()];downloadBlob(new Blob([JSON.stringify({version:1,alimentos:catalog},null,2)],{type:'application/json'}),'plantilla-composicion.json')};}
 
 function ingredientRows(week,di){const out=[];week[di]?.meals.forEach((m,mi)=>m.items.forEach((it,ii)=>it.ing.forEach((ing,ji)=>{if(ing[2])out.push({m,it,ing,key:ing.originalKey||`${di}|${mi}|${ii}|${ji}|${ing[2].t}`})})));return out;}
 function applyPortions(week,c){for(let di=0;di<week.length;di++)for(const {it,ing,key} of ingredientRows(week,di)){ing.originalKey=key;const edit=portionEdits[key];if(!edit)continue;const old=ing[2],pool=Object.values(P).find(list=>list.includes(old)),next=pool?.find(o=>o.t===edit.food&&okOpt(o,c)&&(o.m||'g')===(old.m||'g'))||old;if(edit.food!==next.t)continue;const amount=edit.qty;if(!(Number.isFinite(amount)&&amount>=1&&amount<=2000))continue;if(next!==old){it.custom=true;ing[0]=next.t;ing[2]=next;}ing[3]=amount/next.g;ing[1]=amt(next,ing[3]);if(it.custom)it.t='Plato personalizado: '+it.ing.map(i=>i[0]).join(' + ');}}
@@ -880,7 +884,7 @@ function pickSlot(cats,c,counter,rot,key){const base=chooseDish(cats,c,counter,r
  const i=Math.max(0,all.findIndex(x=>x.d===base.d));return {...all[(i+n)%all.length],key}}
 function goto(i,dir,fromHistory){if(i>0&&typeof missingReq==='function'&&missingReq().length){markReq(true);if(step===0){$('reqMsg').scrollIntoView({block:'center',behavior:'smooth'});return}i=0;dir=-1}const prevStep=step;step=Math.max(0,Math.min(STEPS.length-1,i));document.querySelectorAll('.sheet').forEach(s=>{const on=+s.dataset.step===step;s.classList.toggle('on',on);s.classList.toggle('back',on&&dir<0)});
  document.querySelectorAll('.step').forEach(b=>{const k=+b.dataset.go;b.classList.toggle('on',k===step);b.classList.toggle('done',k<step);b.setAttribute('aria-current',k===step?'step':'false')});
- $('bPrev').disabled=step===0;$('bNext').textContent=step===STEPS.length-1?'Volver al inicio':'Siguiente →';
+ $('bPrev').disabled=step===0;$('bNext').textContent=step===STEPS.length-1?'Volver al inicio':'Siguiente';
  try{if(!fromHistory&&location.hash.slice(1)!==HASH[step]){if(dir===0||prevStep===step)history.replaceState(null,'','#'+HASH[step]);else history.pushState(null,'','#'+HASH[step])}}catch(e){}
  render();if(step===6)setTimeout(renderProg);$('f').scrollIntoView({block:'start',behavior:'smooth'})}
 
@@ -988,7 +992,7 @@ function copyMenu(){if(!canDeliver())return;const L=[`MENÚ SEMANAL — ${$('nom
 const pdfTxt=s=>String(s).replace(/≤/g,'máx. ').replace(/≥/g,'mín. ').replace(/≈/g,'aprox. ').replace(/→/g,'->').replace(/−/g,'-').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/·/g,'·');
 let libP=null;
 function loadLibs(){if(libP)return libP;const add=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
- libP=add('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(()=>add('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'));libP.catch(()=>libP=null);return libP}
+ libP=add('lib/jspdf.umd.min.js').then(()=>add('lib/jspdf.plugin.autotable.min.js'));libP.catch(()=>libP=null);return libP}
 async function makePdf(){
  const current=last, msg=t=>{if($('pdfMsg'))$('pdfMsg').textContent=t};msg('Preparando el PDF…');
  try{await loadLibs()}catch(e){msg('No se pudo cargar el generador de PDF. Revisa la conexión.');return}
@@ -1084,11 +1088,19 @@ function compareHtml(c){if(visits.length<2)return '';const Tm=c.T/100,cols=[['Pr
  <tr><td><strong>Ha seguido el plan</strong></td>${cols.map(([,v])=>`<td class="n">${v.a!=null?v.a+'/10':'—'}</td>`).join('')}<td></td></tr>
  <tr><td><strong>Plan que tenía</strong></td>${cols.map(([,v])=>{const p=planAt(v.f);return `<td class="n">${p?fmt(p.kcal)+' kcal':'—'}</td>`}).join('')}<td></td></tr>
  </tbody></table></div><p class="hint">Verde: ha bajado; naranja: ha subido. Interprétalo según el objetivo del paciente.</p></div>`}
-function undoSnap(){return {visits:JSON.parse(JSON.stringify(visits)),planes:JSON.parse(JSON.stringify(planes)),peso:$('peso').value}}
+function undoSnap(){return {visits:JSON.parse(JSON.stringify(visits)),planes:JSON.parse(JSON.stringify(planes)),peso:$('peso').value,seed,swaps:{...swaps},portionEdits:{...portionEdits}}}
 function offerUndo(text,prev){const m=$('vMsg');m.innerHTML=esc(text)+' <button class="btn s" type="button" id="bUndo" style="min-height:36px;padding:0 12px;margin-left:6px">Deshacer</button>';
- $('bUndo').onclick=()=>{visits=prev.visits;planes=prev.planes;$('peso').value=prev.peso;setFlagsFromPat();m.textContent='Deshecho: todo está como antes.';render();renderProg();autoSave()};
+ $('bUndo').onclick=()=>{visits=prev.visits;planes=prev.planes;$('peso').value=prev.peso;seed=prev.seed;swaps=prev.swaps;portionEdits=prev.portionEdits;setFlagsFromPat();m.textContent='Deshecho: todo está como antes.';render();renderProg();autoSave()};
  m.scrollIntoView({block:'center',behavior:'smooth'})}
-function renderProg(){
+function nextPlanHtml(){const lp=planes[planes.length-1];if(!lp)return '';const v=visits.filter(x=>x.f>lp.f).pop();if(!v)return '';
+ const c=calc(),dp=lp.peso?v.p-lp.peso:null,same=seed===(lp.seed||0);
+ return `<div class="blk" id="nextPlan"><h3>Siguiente plan</h3><p>En la revisión del ${fdate(v.f)} pesa <strong>${fmt(v.p,1)} kg</strong>${dp!=null?` (${dp>0?'+':''}${fmt(dp,1)} kg desde el plan del ${fdate(lp.f)})`:''}${v.a!=null?` y siguió el plan ${fmt(v.a)}/10`:''}.</p>
+ <div class="rows"><div><span>Plan anterior (${fdate(lp.f)})</span><b>${fmt(lp.kcal)} kcal/día</b></div><div><span>Plan nuevo, recalculado con el peso de hoy</span><b>${fmt(c.kcal)} kcal/día</b></div>${c.prog.on?`<div><span>Cambio progresivo</span><b>fase ${c.prog.fase} de ${c.prog.N}</b></div>`:''}<div><span>Platos</span><b>${same?'iguales que el plan anterior':'distintos al plan anterior'}</b></div></div>
+ <div class="tools"><button class="btn" type="button" id="bNextPlan">Ver y descargar el plan nuevo</button>${same?'<button class="btn s" type="button" id="bNewMenu">Cambiar los platos</button>':''}</div>
+ <p class="hint">Se abre en la hoja Menú. Al descargar el PDF queda guardado como un plan más en el historial.</p></div>`}
+function renderProg(){renderProg0();const box=$('prog'),h=nextPlanHtml();if(!h)return;box.insertAdjacentHTML('afterbegin',h);
+ $('bNextPlan').onclick=()=>goto(5,1);if($('bNewMenu'))$('bNewMenu').onclick=()=>{const lp=planes[planes.length-1];seed=(lp.seed||0)+1;swaps={};portionEdits={};render();renderProg();autoSave()}}
+function renderProg0(){
  const c=calc(),box=$('prog');if(!$('vPeso').value&&c.P>0)$('vPeso').placeholder=String(c.P).replace('.',',');
  if(!visits.length){box.innerHTML='<p class="hint">Todavía no hay revisiones. Añade la primera con el peso de hoy.</p>'+plansHtml();bindPlans(box);return}
  const v0=visits[0],vl=visits[visits.length-1],tot=vl.p-v0.p,Tm=c.T/100;
@@ -1126,7 +1138,8 @@ function renderProg(){
 $('bVisit').onclick=()=>{const f=$('vFecha').value,p=num('vPeso')||num('peso');if(!f||!(p>0)){$('vMsg').textContent='Pon la fecha y el peso.';return}
  const prev=undoSnap(),editing=$('bVisit').textContent!=='Añadir revisión';$('bVisit').textContent='Añadir revisión';
  visits=visits.filter(v=>v.f!==f);const ad=num('vAdh');visits.push({f,p,cin:num('vCin')||null,g:num('vGrasa')||null,a:ad>=0&&ad<=10?ad:null,n:$('vNotas').value.trim()});visits.sort((a,b)=>a.f.localeCompare(b.f));
- $('peso').value=String(p);setFlagsFromPat();['vPeso','vCin','vGrasa','vAdh','vNotas'].forEach(k=>$(k).value='');render();renderProg();autoSave();offerUndo(editing?'Revisión corregida.':'Revisión añadida. El peso actual se ha actualizado y la dieta se ha recalculado: cuando la entregues, guárdala como plan nuevo.',prev)};
+ const lp=planes[planes.length-1];let newMenu=false;if(lp&&f>lp.f&&seed===(lp.seed||0)){seed=(lp.seed||0)+1;swaps={};portionEdits={};newMenu=true}
+ $('peso').value=String(p);setFlagsFromPat();['vPeso','vCin','vGrasa','vAdh','vNotas'].forEach(k=>$(k).value='');render();renderProg();autoSave();offerUndo((editing?'Revisión corregida.':'Revisión añadida: peso actualizado y dieta recalculada.')+(newMenu?' El plan nuevo ya tiene platos distintos al anterior.':''),prev)};
 
 /* ---------- Pacientes: cada dietista ve solo los suyos ---------- */
 const FIELDS=['ingHab','progPct','progFase','nombre','sexo','edad','peso','talla','pesoHab','estado','inicio','cintura','cadera','pTri','pBic','pSub','pSup','pesoObj','metodo','ritmo','kcalMan','formula','pesoMode','fag','tomas','pMode','pVal','gPct','pat','alergOtras','dislikeOtros','exTipo','exOtro','exMet','exMin','iddsi','iddsiL'];
@@ -1174,6 +1187,7 @@ $('bDel').addEventListener('click',async()=>{const id=curId;if(saving){msg('Espe
  const b=$('bDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='Borrar'},4000);return}
  b.dataset.c='';b.textContent='Borrar';try{await Store.del(id);resetForm();goto(0,-1);msg('Paciente borrado.')}catch(e){msg('No se pudo borrar.')}});
 renderProg();
+document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault(),true));
 /* ---------- Almacenamiento: Firebase (con cuentas) o solo este ordenador ---------- */
 const Store={mode:null,uid:null,fs:null,unsub:null,
  sorted(arr){return arr.sort((a,b)=>String(a.d.nombre).localeCompare(String(b.d.nombre),'es'))},
@@ -1219,7 +1233,7 @@ function startLocal(note){Store.mode='local';col='local';$('login').hidden=true;
 let auth=null;
 async function startCloud(){
  const cfg=window.FIREBASE_CONFIG;$('login').hidden=false;lView('lMain');lMsg('Conectando…');
- try{if(!window.firebase){const v='10.12.5',base=`https://www.gstatic.com/firebasejs/${v}/`;await addScript(base+'firebase-app-compat.js');await addScript(base+'firebase-auth-compat.js');await addScript(base+'firebase-firestore-compat.js')}}
+ try{if(!window.firebase){const base='lib/';await addScript(base+'firebase-app-compat.js');await addScript(base+'firebase-auth-compat.js');await addScript(base+'firebase-firestore-compat.js')}}
  catch(e){lView('lOffline');lMsg('');return}
  lMsg('');
  if(!firebase.apps.length)firebase.initializeApp(cfg);
@@ -1271,7 +1285,7 @@ $('bExport').onclick=()=>{if(!rows.length){msg('No hay pacientes que exportar.')
   try{const enc=await encrypt(data,p1);const d=new Date();downloadBlob(new Blob([JSON.stringify(enc)],{type:'application/json'}),`Copia pacientes ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);closePanel();msg('Copia cifrada descargada.')}catch(e){if($('bkMsg'))$('bkMsg').textContent='No se pudo cifrar o descargar la copia.'}}};
 $('bImport').onclick=()=>{if(!col){msg('Entra primero en tu cuenta.');return}$('fImport').click()};
 $('fImport').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- if(f.size>20e6){msg('El archivo es demasiado grande.');return}
+ if(!/\.json$/i.test(f.name)){msg('Solo se pueden importar copias .json de esta aplicación.');return}if(f.size>20e6){msg('El archivo es demasiado grande (máximo 20 MB).');return}
  let raw;try{raw=JSON.parse(await f.text())}catch(err){msg('Ese archivo no es una copia válida.');return}
  const go=data=>{if(!data||data.app!=='planificador-dietas'||typeof data.pacientes!=='object'||!data.pacientes){panel('<p class="alert">Ese archivo no es una copia de esta aplicación.</p><button class="btn s" type="button" id="bkNo">Cerrar</button>');$('bkNo').onclick=closePanel;return}
   if(Array.isArray(data.pacientes)||![1,2].includes(data.version)||Object.keys(data.pacientes).length>5000){msg('Versión o estructura de copia no admitida.');return}
@@ -1421,6 +1435,26 @@ aside{top:16px}
 #reviewBox>label{align-items:center!important;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sage2)}
 .weekHint{margin:0 0 -4px}
 @media(max-width:700px){header{padding:10px 14px}header p{display:none}.srch input{width:100%}.srch{flex:1 1 100%}.layout{padding:16px 12px 48px}.sheet{padding:18px 16px}nav.steps{padding:10px 12px 0}}
+/* Pulido (reglas de Emil Kowalski e Impeccable): respuesta al tocar, curvas de salida, superficies del navegador */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+html{accent-color:var(--sage);scrollbar-color:var(--line) transparent}
+::selection{background:color-mix(in srgb,var(--sage) 24%,transparent);color:var(--ink)}
+input,textarea{caret-color:var(--sage)}
+a{text-underline-offset:.18em}
+.btn,.chip,.seg label,.dish,.step,.pres button{transition:transform .16s var(--ease-out),background-color .2s var(--ease-out),border-color .2s var(--ease-out),color .2s var(--ease-out)}
+.btn:active:not(:disabled),.chip:active,.seg label:active,.dish:active{transform:scale(.97)}
+.sheet.on,.sheet.back.on{animation:sheetIn .24s var(--ease-out)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(6px)}}
+.pres:not([hidden]),.recipe,#nextPlan,.bkin{animation:popIn .2s var(--ease-out);transform-origin:top center}
+@keyframes popIn{from{opacity:0;transform:scale(.98) translateY(-2px)}}
+.dish{border:1px solid var(--line2)}
+.dish[data-r]{background:color-mix(in srgb,var(--sage2) 55%,var(--panel));border-color:color-mix(in srgb,var(--sage) 22%,var(--line2))}
+.dish[data-r]:hover{border-color:var(--sage)}
+.alert,.sum .warnS{border-left:0;border:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+#nextPlan{border:1.5px solid var(--sage)}
+#nextPlan p{margin:0}
+@media (hover:none){.btn:hover:not(:disabled){filter:none}}
+@media (prefers-reduced-motion:reduce){.btn:active:not(:disabled),.chip:active,.seg label:active,.dish:active{transform:none}}
 </style>
 </body>
 </html>
