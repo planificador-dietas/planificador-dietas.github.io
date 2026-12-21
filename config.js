@@ -10,5 +10,5 @@ window.FIREBASE_CONFIG = {
 
 // Clave PÚBLICA de reCAPTCHA v3 para App Check (protege la IA contra abusos; no es secreta).
 window.APP_CHECK_KEY = "6LehUE0uAAAAALYccUrww7n6od1E_ux5ESG05rev";
-// Modelo de IA (Gemini, nivel gratuito).
-window.IA_MODEL = "gemini-3.8-flash";
+// Modelos de IA (Gemini, nivel gratuito), por orden: si uno está saturado se prueba el siguiente.
+window.IA_MODELS = ["gemini-helium", "gemini-3.5-flash-lite", "gemini-3.8-flash"];

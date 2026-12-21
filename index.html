@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-36SnqYac3Ptl1ZqTAVTRo9lHKspjOGIknrhh0eMU8SI=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-27cqsBPiHap4znaA7Cvq4icRRozh7Hr59vmQzX2PfVA=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -979,21 +979,27 @@ async function iaRun(){const txt=$('iaTexto').value.trim();if(!txt){iaErr('Escri
 $('bIA').onclick=iaRun;
 $('bIAundo').onclick=()=>{if(!iaPrev)return;iaFijos=iaPrev.fijos;iaLibres=iaPrev.libres;$('dislikeOtros').value=iaPrev.dis;document.querySelectorAll('#dislikeBox input').forEach(e=>e.checked=iaPrev.chk.includes(e.id));iaPrev=null;iaChanged('Cambios deshechos.')};
 
-const IA_MODEL=window.IA_MODEL||'gemini-3.8-flash';let appCheckOn=false;
+const IA_MODELS=(Array.isArray(window.IA_MODELS)&&window.IA_MODELS.length?window.IA_MODELS:['gemini-helium','gemini-3.5-flash-lite','gemini-3.8-flash']).slice(0,4);let appCheckOn=false;
 async function iaAsk(prompt){
  if(!window.firebase||!firebase.apps.length||!firebase.auth().currentUser)throw Error('Inicia sesión para usar la IA.');
  if(!appCheckOn)throw Error('La IA todavía no está activada en esta web: falta la clave de protección (App Check).');
  let ac='';try{ac=(await firebase.appCheck().getToken()).token}catch(e){}
  if(!ac)throw Error('No se ha podido comprobar la protección de la web. Recarga la página y vuelve a probar.');
  const o=firebase.app().options,idt=await firebase.auth().currentUser.getIdToken();
- const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);let res;
- try{res=await fetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(o.projectId)}/models/${encodeURIComponent(IA_MODEL)}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':o.apiKey,'X-Firebase-AppCheck':ac,'Authorization':'Firebase '+idt,'x-goog-api-client':'gl-js/13.5.1 fire/13.5.1'},
-  body:JSON.stringify({systemInstruction:{parts:[{text:IA_SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:IA_SCHEMA,temperature:0.2}})})}
- catch(e){throw Error(e.name==='AbortError'?'La IA ha tardado demasiado. Vuelve a probar.':'Sin conexión con la IA. Revisa internet.')}finally{clearTimeout(tm)}
- if(res.status===429)throw Error('Se ha alcanzado el límite de uso gratuito de la IA por ahora. Espera un minuto y vuelve a probar.');
- if(!res.ok)throw Error(res.status===403||res.status===401?'La IA no está activada todavía en el proyecto (Firebase AI Logic / App Check).':'La IA no ha respondido (error '+res.status+'). Vuelve a probar.');
- const j=await res.json();const txt=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
- try{return JSON.parse(txt)}catch(e){throw Error('La IA no ha devuelto una respuesta válida. Prueba a escribirlo de otra forma.')}}
+ const body=JSON.stringify({systemInstruction:{parts:[{text:IA_SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:IA_SCHEMA,temperature:0.2}});
+ let last='';
+ for(const model of IA_MODELS){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);let res;
+  try{res=await fetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(o.projectId)}/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':o.apiKey,'X-Firebase-AppCheck':ac,'Authorization':'Firebase '+idt,'x-goog-api-client':'gl-js/13.5.1 fire/13.5.1'},body})}
+  catch(e){clearTimeout(tm);last=e.name==='AbortError'?'timeout':'red';if(last==='red'&&!navigator.onLine)break;continue}
+  clearTimeout(tm);
+  if(res.status===429||res.status>=500||res.status===404){last=String(res.status);continue}
+  if(!res.ok)throw Error(res.status===403||res.status===401?'La IA no está activada todavía en el proyecto (Firebase AI Logic / App Check).':'La IA no ha respondido (error '+res.status+'). Vuelve a probar.');
+  const j=await res.json();const txt=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+  try{return JSON.parse(txt)}catch(e){last='json';continue}}
+ if(last==='red')throw Error('Sin conexión con la IA. Revisa internet.');
+ if(last==='429')throw Error('La IA gratuita está muy solicitada ahora mismo. Espera un minuto y vuelve a probar.');
+ if(last==='json')throw Error('La IA no ha devuelto una respuesta válida. Prueba a escribirlo de otra forma.');
+ throw Error('La IA está tardando demasiado ahora mismo. Vuelve a probar en un momento.')}
 
 /* ---------- Render ---------- */
 let seed=0,last=null,swaps={},planes=[],portionEdits={};
