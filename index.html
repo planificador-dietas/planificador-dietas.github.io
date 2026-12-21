@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-xQXisU53wNMmZIBu4FGhC40v3smA3NiJ9MXxRnNkpGM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-36SnqYac3Ptl1ZqTAVTRo9lHKspjOGIknrhh0eMU8SI=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1355,7 +1355,7 @@ async function startCloud(){
  catch(e){lView('lOffline');lMsg('');return}
  lMsg('');
  if(!firebase.apps.length)firebase.initializeApp(cfg);
- if(window.APP_CHECK_KEY){try{if(!firebase.appCheck)await addScript('lib/firebase-app-check-compat.js');firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(window.APP_CHECK_KEY),true);appCheckOn=true}catch(e){appCheckOn=false}}
+ if(window.APP_CHECK_KEY){try{if(!firebase.appCheck)await addScript('lib/firebase-app-check-compat.js');firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(window.APP_CHECK_KEY),true);appCheckOn=true}catch(e){appCheckOn=false}}
  auth=firebase.auth();auth.languageCode='es';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){lView('lOffline');lMsg('No se pudo establecer una sesión segura.');return}Store.fs=firebase.firestore();Store.mode='cloud';
  auth.onAuthStateChanged(async u=>{
   if(Store.unsub){Store.unsub();Store.unsub=null}
