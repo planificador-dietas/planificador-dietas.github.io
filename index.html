@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-27cqsBPiHap4znaA7Cvq4icRRozh7Hr59vmQzX2PfVA=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-nsX/k5Mq0Pr9Dk6Zb0q0RZKy+eX7Xuqu5eZbwVYUH4U=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -48,6 +48,7 @@ header::after{opacity:.45}
 .iaRules .btn{flex:none;min-height:36px;padding:4px 12px}
 .aiBusy{opacity:.6;pointer-events:none}
 </style>
+<style>.labMac .gkg{font-size:12px;color:var(--mute);font-weight:600;margin-left:4px;white-space:nowrap}.labNote{margin:4px 0 6px;font-size:12px;line-height:1.35;color:var(--mute)}</style>
 </head>
 <body>
 <style>
@@ -1031,9 +1032,10 @@ function render(){
   ${c.exK?`<div class="labRow"><span>Días de ejercicio (${c.exD.length}/sem.)</span><b>${fmt(c.kcal+c.exK)} kcal</b></div>`:''}
   <div class="labMac">
    <div><span>Hidratos de carbono</span><b>${fmt(m.hc.g)} g</b><em>${fmt(m.hc.pct,0)} %</em>${bar(m.hc.pct,'hc')}</div>
-   <div><span>Proteínas</span><b>${fmt(m.p.g)} g</b><em>${fmt(m.p.pct,0)} %</em>${bar(m.p.pct,'pr')}</div>
+   <div><span>Proteínas${c.pc>0?` <small class="gkg" title="Gramos de proteína por kilo de ${esc(c.pcN)}">${fmt(m.p.g/c.pc,1)} g/kg</small>`:''}</span><b>${fmt(m.p.g)} g</b><em>${fmt(m.p.pct,0)} %</em>${bar(m.p.pct,'pr')}</div>
    <div><span>Grasas</span><b>${fmt(m.g.g)} g</b><em>${fmt(m.g.pct,0)} %</em>${bar(m.g.pct,'gr')}</div>
   </div>
+  <p class="labNote">El % es la parte de las kcal del día que aporta cada nutriente; la barra no indica que falte.</p>
   <div class="labRow"><span>IMC</span><b>${fmt(c.imc,1)} <small>${imcCls(c.imc)}</small></b></div>
   <div class="labRow"><span>Peso ideal</span><b>${fmt(c.pi,1)} kg</b></div>
   <div class="labRow"><span>Peso objetivo</span><b>${c.pObj>0?fmt(c.pObj,1)+' kg <small>IMC '+fmt(c.imcObj,1)+'</small>':'—'}</b></div>
