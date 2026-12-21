@@ -1,7 +1,7 @@
 // Caché exclusiva del planificador, sin guardar respuestas clínicas ni de Firebase.
 const PREFIX = 'planificador-dietas-';
-const CACHE = PREFIX + 'v7';
-const FILES = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/jspdf.umd.min.js', './lib/jspdf.plugin.autotable.min.js', './lib/firebase-app-compat.js', './lib/firebase-auth-compat.js', './lib/firebase-firestore-compat.js'];
+const CACHE = PREFIX + 'v8';
+const FILES = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/jspdf.umd.min.js', './lib/jspdf.plugin.autotable.min.js', './lib/firebase-app-compat.js', './lib/firebase-auth-compat.js', './lib/firebase-firestore-compat.js', './lib/firebase-app-check-compat.js'];
 const URLS = new Set(FILES.map(f => new URL(f, self.registration.scope).href));
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

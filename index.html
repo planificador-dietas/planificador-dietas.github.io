@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-XvliJhRl93U3n/x8Cl/aOo+p3BiPW12kvPYw7VrOv7U=' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-xQXisU53wNMmZIBu4FGhC40v3smA3NiJ9MXxRnNkpGM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -33,6 +33,21 @@ header::after{opacity:.45}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.aiBox{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:4px 0 22px;background:var(--bg)}
+.aiBox h3{margin:0 0 4px}
+.aiLbl{display:block;font-weight:700;margin:12px 0 6px}
+.aiBox textarea{resize:vertical;line-height:1.45}
+.aiMsg:empty{display:none}
+.aiMsg.err{color:#a3392b;font-weight:600}
+.subH{margin:8px 0 4px}
+.iaRules{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.iaRules li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.iaRules li span{display:block}
+.iaRules li small{display:block;color:var(--mute,#5d6b64);font-weight:500;margin-top:2px}
+.iaRules .btn{flex:none;min-height:36px;padding:4px 12px}
+.aiBusy{opacity:.6;pointer-events:none}
+</style>
 </head>
 <body>
 <style>
@@ -257,7 +272,18 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
  </section>
 
  <section class="sheet" data-step="3">
-  <h2>¿Qué no le gusta?</h2>
+  <h2>Gustos y preferencias</h2>
+  <div class="aiBox" id="aiBox">
+   <h3>Asistente con IA</h3>
+   <p class="hint">Escribe con tus palabras cómo come el paciente y qué quieres en su menú. La IA lo convierte en ajustes del menú. Las cantidades las sigue calculando la app con los datos y los intercambios del paciente.</p>
+   <label class="aiLbl" for="iaTexto">Indicaciones para el menú</label>
+   <textarea id="iaTexto" rows="4" maxlength="2000" placeholder="Ej.: Todos los días desayuna tostadas con jamón y café con leche. El sábado por la noche, comida libre. No le gusta el pescado azul."></textarea>
+   <p class="hint">No escribas el nombre ni datos que identifiquen al paciente.</p>
+   <div class="tools"><button class="btn" type="button" id="bIA">Aplicar al menú</button><button class="btn s" type="button" id="bIAundo" hidden>Deshacer</button></div>
+   <p class="hint aiMsg" id="iaMsg" role="status" aria-live="polite"></p>
+   <div id="iaRules"></div>
+  </div>
+  <h3 class="subH">Lo que no le gusta</h3>
   <p class="lead">Marca lo que no quiere comer y no saldrá en el menú ni en las recetas.</p>
   <div id="dislikeBox" class="chips"></div>
   <label>Otros alimentos que no le gustan (separados por comas)<input id="dislikeOtros" placeholder="Ej.: berenjena, coliflor"></label>
@@ -352,7 +378,7 @@ const fmt=(x,d=0)=>isFinite(x)?x.toLocaleString('es-ES',{minimumFractionDigits:d
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const STEPS=['Datos','Objetivo','Salud','Gustos','Resultados','Menú','Seguimiento'];
+const STEPS=['Datos','Objetivo','Salud','Preferencias','Resultados','Menú','Seguimiento'];
 const HASH=['datos','objetivo','salud','gustos','resultados','menu','seguimiento'];
 let step=0;
 
@@ -477,6 +503,7 @@ const P={
  huevo:[{t:'huevo',g:75,a:['huevo'],u:[60,'huevo','huevos']}],
  tofu:[{t:'tofu firme',g:80,a:['soja']}],
  queso:[{t:'queso fresco',g:60,a:['leche'],f:['la']}],
+ extraPro:[{t:'jamón serrano',g:35,f:['nv','na']},{t:'jamón cocido',g:50,f:['nv','na']}],
  snackPro:[{t:'pechuga de pavo en lonchas',g:50,f:['nv','na']},{t:'queso fresco',g:60,a:['leche'],f:['la']},{t:'atún al natural',g:40,a:['pescado'],f:['nv','na']},{t:'huevo duro',g:75,a:['huevo'],u:[60,'huevo duro','huevos duros']}],
  sofrito:[{t:'zanahoria, pimiento y cebolla',g:250}],
  espinacas:[{t:'espinacas',g:300,f:['k']},{t:'acelgas',g:300,f:['k']}],
@@ -775,13 +802,13 @@ function dishName(d,ch){let n=d.n.replace('{pro}',ch.pro?.t||'').replace('{ver}'
 function buildWeek(c,meals){
  const counter={},week=[],seedR=seed;
  const IDD={3:'licuado',4:'triturado',5:'picado y húmedo',6:'suave y tamaño bocado',7:'fácil masticación'},textNote=c.fl.textura?` (IDDSI ${c.iddsi}: ${IDD[c.iddsi]||'triturado'})`:'';
- for(let di=0;di<7;di++){const rot=di+seedR,day={name:DAYS[di],meals:[]};
-  for(const m of meals){const q=m.q,items=[];
+ for(let di=0;di<7;di++){const rot=di+seedR,day={name:DAYS[di],meals:[]};const dq=iaDayQ(meals,di);
+  for(const [mIdx,m] of meals.entries()){const q=dq[mIdx],items=[];if(iaLibreAt(m.nm,di)){day.meals.push({nm:m.nm,pct:m.pct,items:[libreItem(c,m)]});continue}const fx=iaFijoAt(m.nm,di);
    const generic=(role,ints,pool,label)=>{const o=pick(pool,c,['fruta','snackPro','yogur','lac','secos'].includes(pool)?rot:0);if(!o||ints<=0)return;items.push({t:label?label(o):cap(o.t),ing:[[o.t,amt(o,ints),o,ints]]})};
    const useDish=(res,alloc)=>{const {d,ch}=res,ing=[];for(const [r] of d.s){const ints=alloc[r]||0;if(ints>0)ing.push([ch[r].t,amt(ch[r],ints),ch[r],ints])}(d.ex||[]).forEach(e=>{if(e[0]==='tomate'&&tom(c))ing.push(tom(c))});
     if(!ing.length)return;const missing=d.s.some(([r])=>!(alloc[r]>0));const titles={pastaTom:'Pasta con tomate',quesoTom:'Queso fresco con verduras',tortFrancesa:'Tortilla francesa con ensalada',cremaCalab:'Crema de verduras',brocoliV:`${ch.ver?.t||'Verduras'} al vapor`,cPbVapor:`${ch.pro?.t||'Pescado'} al vapor`,cAve:`${ch.pro?.t||'Ave'} a la plancha`,cHuevo:'Tortilla francesa',cTofu:'Tofu a la plancha',cQueso:'Queso fresco'};const title=missing?cap(ing.map(i=>i[0]).join(' + ')):(titles[d.id]||dishName(d,ch));items.push({t:cap(title)+(c.fl.textura&&!d.soft?textNote:''),ing,d,key:res.key});};
    const used={};
-   if(m.nm==='Comida'){
+   if(fx){fixedItems(fx,q,c,items,used)}else if(m.nm==='Comida'){
     let cats=CHAIN[PLAN.primero[(di+seedR)%7]];if(c.fl.bajaFibra)cats=cats.filter(x=>x!=='legumbre');
     const pr=pickSlot(cats,c,counter,rot,`${di}|Comida|1`);
     let pcat=PLAN.segundo[(di+seedR)%7];if(c.fl.vegetariana)pcat=VEGMAP[pcat]||pcat;
@@ -839,7 +866,7 @@ const mk=(c,ml)=>ml.kcal??c.kcal*ml.pct/100;
 const oil=c=>okOpt(P.aceite[0],c)?P.aceite[0]:(pick('aguacate',c)||pick('secos',c));
 const tom=c=>okOpt(P.tomate[0],c)?['tomate natural triturado',amt(P.tomate[0],.25),P.tomate[0],.25]:null;
 /* comprobación nutricional real del menú */
-const GRP=new Map();[['lac',['lac','yogur']],['ver',['sofrito','espinacas','judia','judiaZan','calabacin','pimientos','ensalada','picadillo','tomate','pisto','horno','brocoli','sopa','arrozVer','champi']],['fru',['fruta']],['far',['panDes','avena','arroz','pasta','patata','lentejas','garbanzos','alubias','quinoa','cuscus']],['pro',['pescBlanco','pescAzul','ave','carne','huevo','tofu','queso','snackPro']],['gra',['aceite','secos','aguacate']]].forEach(([g,ps])=>ps.forEach(p=>P[p].forEach(o=>{if(!GRP.has(o))GRP.set(o,g)})));
+const GRP=new Map();[['lac',['lac','yogur']],['ver',['sofrito','espinacas','judia','judiaZan','calabacin','pimientos','ensalada','picadillo','tomate','pisto','horno','brocoli','sopa','arrozVer','champi']],['fru',['fruta']],['far',['panDes','avena','arroz','pasta','patata','lentejas','garbanzos','alubias','quinoa','cuscus']],['pro',['pescBlanco','pescAzul','ave','carne','huevo','tofu','queso','snackPro','extraPro']],['gra',['aceite','secos','aguacate']]].forEach(([g,ps])=>ps.forEach(p=>P[p].forEach(o=>{if(!GRP.has(o))GRP.set(o,g)})));
 const GRN=Object.fromEntries(GR.map(g=>[g.id,g]));
 const NUTRI_KEYS=['kcal','hc','p','g','fibra','sodio','potasio','fosforo','calcio','hierro'];
 let composition=new Map();
@@ -854,7 +881,7 @@ function applyPortions(week,c){for(let di=0;di<week.length;di++)for(const {it,in
 function portionEditor(day=0){if(!last)return;const box=$('portionEditor');box.hidden=false;const lines=ingredientRows(last.week,day);box.innerHTML=`<h3>Editar cantidades y sustituciones</h3><p class="hint">Los cambios se conservan en la ficha. Al cambiar un alimento por otro se mantiene el mismo número de intercambios (la cantidad se ajusta sola); después puedes corregir los gramos. Cambiar de menú descarta las ediciones.</p><label>Día<select id="editDay">${DAYS.map((d,i)=>`<option value="${i}" ${day===i?'selected':''}>${esc(d)}</option>`).join('')}</select></label><div class="scroll"><table><thead><tr><th>Comida / ingrediente</th><th>Sustituto</th><th>Cantidad</th></tr></thead><tbody>${lines.map((r,i)=>{const o=r.ing[2], originalName=r.key.split('|').slice(4).join('|'),pool=Object.values(P).find(a=>a.some(x=>x.t===originalName))||[o],opts=pool.filter(x=>okOpt(x,last.c)&&(x.m||'g')===(o.m||'g'));if(!opts.includes(o))opts.unshift(o);return `<tr><td>${esc(r.m.nm)} · ${esc(originalName)}</td><td><select id="editFood${i}" aria-label="Sustituto de ${esc(originalName)}">${opts.map(x=>`<option value="${esc(x.t)}" ${x.t===o.t?'selected':''}>${esc(x.t)}</option>`).join('')}</select></td><td><input id="editQty${i}" aria-label="Cantidad de ${esc(originalName)} en ${esc(o.m||'g')}" type="number" min="1" max="2000" step="0.1" value="${qty(o,r.ing[3])}"> ${esc(o.m||'g')}</td></tr>`}).join('')}</tbody></table></div><div class="tools"><button type="button" class="btn t" id="applyPortion">Aplicar y recalcular</button><button type="button" class="btn s" id="clearPortion">Restablecer cantidades</button><button type="button" class="btn s" id="closePortion">Cerrar</button><span class="hint" role="status" id="editMsg"></span></div>`;
  lines.forEach((r,i)=>{$('editFood'+i).onchange=e=>{const nx=Object.values(P).flat().find(x=>x.t===e.target.value&&(x.m||'g')===(r.ing[2].m||'g'));if(nx)$('editQty'+i).value=Math.round(r.ing[3]*nx.g*10)/10}});$('editDay').onchange=e=>portionEditor(+e.target.value);$('closePortion').onclick=()=>box.hidden=true;$('clearPortion').onclick=()=>{portionEdits={};render();portionEditor(day);autoSave()};$('applyPortion').onclick=()=>{const changes={};for(let i=0;i<lines.length;i++){const value=Number($('editQty'+i).value);if(!Number.isFinite(value)||value<1||value>2000){$('editMsg').textContent='Las cantidades deben estar entre 1 y 2000.';return}const food=$('editFood'+i).value;const r=lines[i];if(food!==r.ing[2].t||Math.abs(value-qty(r.ing[2],r.ing[3]))>.001)changes[r.key]={food,qty:value};}Object.assign(portionEdits,changes);render();portionEditor(day);autoSave()};}
 
-function dayTot(d){const t={hc:0,p:0,g:0};d.meals.forEach(m=>{m.items.forEach(it=>it.ing.forEach(([, ,o,ints])=>{const g=o&&GRP.get(o);if(g){const n=qty(o,ints)/o.g;t.hc+=n*GRN[g].hc;t.p+=n*GRN[g].p;t.g+=n*GRN[g].g}}))});t.kcal=t.hc*4+t.p*4+t.g*9;return t}
+function dayTot(d){const t={hc:0,p:0,g:0};d.meals.forEach(m=>m.items.forEach(it=>{if(it.libre){t.hc+=it.lhc;t.p+=it.lp;t.g+=it.lg}}));d.meals.forEach(m=>{m.items.forEach(it=>it.ing.forEach(([, ,o,ints])=>{const g=o&&GRP.get(o);if(g){const n=qty(o,ints)/o.g;t.hc+=n*GRN[g].hc;t.p+=n*GRN[g].p;t.g+=n*GRN[g].g}}))});t.kcal=t.hc*4+t.p*4+t.g*9;return t}
 function menuCheck(c,week){const m=c.macro,tg={kcal:c.kcal,hc:m.hc.g,p:m.p.g,g:m.g.g},bad=[];
  const rows=week.map(d=>{const t=dayTot(d);const cell=k=>{const extra=d.ex?c.exK:0, target=tg[k]+({kcal:extra,hc:extra*.6/4,p:extra*.2/4,g:extra*.2/9}[k]);const dv=target?(t[k]-target)/target:0;const off=!Number.isFinite(t[k])||Math.abs(t[k]-target)>target*.12+1e-8;if(off)bad.push(`${d.name}: ${({kcal:'energía',hc:'hidratos',p:'proteínas',g:'grasas'})[k]} ${dv>0?'por encima':'por debajo'} (${fmt(t[k])} de ${fmt(target)})`);return `<td class="n ${off?'bad':''}">${fmt(t[k])}</td>`};return `<tr><td>${d.name}</td>${cell('kcal')}${cell('hc')}${cell('p')}${cell('g')}</tr>`}).join('');
  return {ok:!bad.length,bad,html:`<div class="blk"><h3>Comprobación nutricional del menú</h3><p class="hint">Estimación según intercambios (incluida la toma extra de ejercicio); no es un análisis de composición real. Objetivo: ${fmt(tg.kcal)} kcal · HC ${fmt(tg.hc)} g · P ${fmt(tg.p)} g · G ${fmt(tg.g)} g.</p><div class="scroll"><table><thead><tr><th>Día</th><th class="n">kcal</th><th class="n">HC (g)</th><th class="n">Prot. (g)</th><th class="n">Grasas (g)</th></tr></thead><tbody>${rows}</tbody></table></div>${bad.length?`<div class="alert">Revisa antes de entregar: ${bad.slice(0,6).map(esc).join(' · ')}${bad.length>6?' …':''}</div>`:'<p class="ok">Estimación dentro de ±12 % del objetivo; no implica validación clínica.</p>'}</div>`}}
@@ -876,6 +903,97 @@ function deliveryHtml(c,week,issues){if(issues.length)return `<div class="blk" i
  const items=reviewItems(c,week);return `<div class="blk" id="reviewBox"><h3>Entregar el plan</h3>${items.length?`<p class="hint">Comprueba especialmente:</p><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint">Sin avisos especiales. Repasa igualmente el menú antes de entregarlo.</p>'}<label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;margin-top:8px"><input type="checkbox" id="revOk" style="width:22px;height:22px;flex:none" ${reviewSig===menuSig(c,week)?'checked':''}> He revisado este menú y me hago responsable de entregarlo.</label><p class="hint" id="revMsg" role="status"></p>${DELIVER_BTNS}</div>`}
 function updDeliver(){const ok=canDeliver();['bPdf','bPlan','bCopy'].forEach(id=>{if($(id))$(id).disabled=!ok});const m=$('revMsg');if(m&&last)m.textContent=reviewSig!==menuSig(last.c,last.week)?'Marca la casilla para poder descargar el PDF, copiar o guardar el plan.':!$('dietista').value.trim()?'Escribe tu nombre en «Dietista» (hoja Datos): saldrá en el PDF como responsable.':''}
 function wireReview(){const r=$('revOk');if(r)r.onchange=()=>{reviewSig=r.checked&&last?menuSig(last.c,last.week):null;updDeliver()}}
+
+
+/* ---------- Asistente con IA ---------- */
+let iaFijos=[],iaLibres=[],iaPrev=null;
+let FOODBY=null;const foodObj=t=>{if(!FOODBY){FOODBY=new Map();Object.values(P).flat().forEach(o=>{if(!FOODBY.has(o.t))FOODBY.set(o.t,o)})}return FOODBY.get(t)};
+const ALL_TOMAS=new Set(Object.values(MEALS).flat().map(m=>m[0]));
+function cleanFijos(raw){return (Array.isArray(raw)?raw:[]).slice(0,12).map(f=>{if(!f||typeof f!=='object')return null;const toma=typeof f.toma==='string'&&ALL_TOMAS.has(f.toma)?f.toma:null;const dias=Array.isArray(f.dias)?[...new Set(f.dias.filter(x=>Number.isInteger(x)&&x>=0&&x<=6))].sort():[];const foods=Array.isArray(f.foods)?f.foods.filter(x=>typeof x==='string'&&x.length<=80).slice(0,8):[];const t=typeof f.t==='string'?f.t.slice(0,80):'';return toma&&dias.length&&foods.length&&t?{toma,dias,t,foods}:null}).filter(Boolean)}
+function cleanLibres(raw){const seen=new Set();return (Array.isArray(raw)?raw:[]).slice(0,14).map(l=>l&&Number.isInteger(l.dia)&&l.dia>=0&&l.dia<=6&&typeof l.toma==='string'&&ALL_TOMAS.has(l.toma)?{dia:l.dia,toma:l.toma}:null).filter(l=>{if(!l)return false;const k=l.dia+'|'+l.toma;if(seen.has(k))return false;seen.add(k);return true})}
+const iaState=()=>({fijos:iaFijos,libres:iaLibres,dis:$('dislikeOtros').value,chk:[...document.querySelectorAll('#dislikeBox input:checked')].map(e=>e.id)});
+const iaLibreAt=(nm,di)=>iaLibres.some(x=>x.dia===di&&x.toma===nm);
+const iaFijoAt=(nm,di)=>iaLibreAt(nm,di)?null:iaFijos.find(x=>x.toma===nm&&x.dias.includes(di))||null;
+function iaDayQ(meals,di){const dq=meals.map(m=>({...m.q}));
+ meals.forEach((m,i)=>{const fx=iaFijoAt(m.nm,di);if(!fx)return;
+  const groups=new Set(fx.foods.map(foodObj).filter(Boolean).map(o=>GRP.get(o)).filter(Boolean));
+  groups.forEach(g=>{const need=1-(dq[i][g]||0);if(need<=0)return;let j=-1,best=0;dq.forEach((q,k)=>{if(k!==i&&q[g]>best&&!iaFijoAt(meals[k].nm,di)&&!iaLibreAt(meals[k].nm,di)){best=q[g];j=k}});if(j<0)return;const mv=Math.min(need,best>=need+1?need:best>=1?.5:0);if(!(mv>0))return;dq[j][g]-=mv;dq[i][g]+=mv})});
+ return dq}
+function fixedItems(fx,q,c,items,used){const by={};fx.foods.map(foodObj).filter(o=>o&&okOpt(o,c)).forEach(o=>{const g=GRP.get(o);if(g&&!(by[g]||[]).includes(o))(by[g]=by[g]||[]).push(o)});
+ const ing=[];for(const g of Object.keys(by)){const tot=q[g]||0;if(tot<=0)continue;const L=by[g];let rest=tot;L.forEach((o,k)=>{const n=k===L.length-1?rest:Math.min(rest,Math.max(.5,half(tot/L.length)));if(n<=0)return;rest-=n;ing.push([o.t,amt(o,n),o,n])});used[g]=tot}
+ if(ing.length)items.push({t:cap(fx.t),ing,fijo:true})}
+function libreItem(c,m){const k=mk(c,m),mc=c.macro;return {t:`Comida libre: lo que te apetezca, con moderación (unas ${fmt(k)} kcal)`,ing:[],libre:true,lhc:k*mc.hc.pct/100/4,lp:k*mc.p.pct/100/4,lg:k*mc.g.pct/100/9}}
+const IA_SYS=`Eres el asistente de una dietista-nutricionista. Conviertes sus indicaciones, escritas con sus palabras, en ajustes para el menú semanal de un paciente. La app calcula las cantidades por intercambios: tú NO calculas cantidades, kcal ni gramos.
+Devuelve SOLO un objeto JSON con esta forma:
+{"fijos":[{"toma":"Desayuno","dias":[0,1,2,3,4,5,6],"nombre":"Tostadas con jamón y café con leche","alimentos":["pan integral","jamón serrano","leche semidesnatada"]}],"libres":[{"dia":5,"toma":"Cena"}],"noGusta":["berenjena"],"resumen":"...","dudas":["..."]}
+Reglas:
+- "fijos" y "libres" son la lista COMPLETA resultante. Conserva las reglas actuales que te paso, salvo que la dietista pida cambiarlas o quitarlas.
+- "toma": exactamente uno de los nombres de "tomas".
+- "dias": 0=lunes ... 6=domingo. "Todos los días" = [0,1,2,3,4,5,6]; "entre semana" = [0,1,2,3,4]; "fin de semana" = [5,6].
+- "alimentos": SOLO nombres copiados exactamente de "alimentosPermitidos". Elige el más parecido (por ejemplo, tostadas = pan integral o pan blanco; jamón = jamón serrano o jamón cocido). No inventes alimentos. Si algo no está en la lista, no lo pongas y explícalo en "dudas".
+- Bebidas sin energía (café solo, té, infusiones) pueden aparecer en "nombre", pero no en "alimentos".
+- "nombre": nombre corto del plato tal como lo leerá el paciente, en español.
+- Una comida o día libre va en "libres" (un día libre entero = todas sus tomas; si no dice cuál, usa la Cena).
+- "noGusta": solo alimentos NUEVOS que la dietista dice que no le gustan o que quiere evitar.
+- No cambies kcal, peso, alergias ni diagnósticos. Si te lo pide, explícalo en "dudas" (eso se cambia en la app).
+- "resumen": 1 a 3 frases en español, dirigidas a la dietista, con lo que has cambiado.
+- "dudas": lo que no has podido aplicar y por qué. Lista vacía si todo está claro.`;
+const IA_SCHEMA={type:'OBJECT',properties:{fijos:{type:'ARRAY',items:{type:'OBJECT',properties:{toma:{type:'STRING'},dias:{type:'ARRAY',items:{type:'INTEGER'}},nombre:{type:'STRING'},alimentos:{type:'ARRAY',items:{type:'STRING'}}},required:['toma','dias','nombre','alimentos']}},libres:{type:'ARRAY',items:{type:'OBJECT',properties:{dia:{type:'INTEGER'},toma:{type:'STRING'}},required:['dia','toma']}},noGusta:{type:'ARRAY',items:{type:'STRING'}},resumen:{type:'STRING'},dudas:{type:'ARRAY',items:{type:'STRING'}}},required:['fijos','libres','noGusta','resumen','dudas']};
+function iaContext(){const c=calc(),ex=exchanges(c),meals=perMeal(ex.n,MEALS[$('tomas').value]);
+ const allowed={},names=new Set();for(const L of Object.values(P))for(const o of L){if(!okOpt(o,c))continue;const g=GRP.get(o);if(!g)continue;names.add(o.t);(allowed[GRN[g].n]=allowed[GRN[g].n]||new Set()).add(o.t)}
+ const dis=[...document.querySelectorAll('#dislikeBox input:checked')].map(e=>e.dataset.t).concat($('dislikeOtros').value.split(',').map(s=>s.trim()).filter(Boolean));
+ const ctx={tomas:meals.map(m=>m.nm),dias:DAYS,intercambiosPorToma:meals.map(m=>({toma:m.nm,...m.q})),noLeGusta:dis,alimentosPermitidos:Object.fromEntries(Object.entries(allowed).map(([k,s])=>[k,[...s]])),reglasActuales:{fijos:iaFijos.map(f=>({toma:f.toma,dias:f.dias,nombre:f.t,alimentos:f.foods})),libres:iaLibres}};
+ return {c,meals,names,ctx}}
+const iaPrompt=(ctx,txt)=>'DATOS DEL MENÚ (JSON):\n'+JSON.stringify(ctx)+'\n\nINDICACIONES DE LA DIETISTA:\n'+txt;
+function iaApply(r,meals,names){const tomas=new Set(meals.map(m=>m.nm)),warn=[];
+ if(!r||typeof r!=='object')throw Error('La IA no ha devuelto una respuesta válida. Prueba a escribirlo de otra forma.');
+ const fijos=[],taken=new Set();
+ (Array.isArray(r.fijos)?r.fijos:[]).slice(0,12).forEach(f=>{if(!f||!tomas.has(f.toma)){if(f&&f.toma)warn.push(`«${String(f.toma).slice(0,30)}» no es una toma de este paciente.`);return}
+  const foods=[],bad=[];(Array.isArray(f.alimentos)?f.alimentos:[]).forEach(a=>{const t=String(a).trim();if(names.has(t)){if(!foods.includes(t))foods.push(t)}else if(t)bad.push(t.slice(0,40))});
+  if(bad.length)warn.push(`No se han usado (no están permitidos para este paciente o no existen en la app): ${bad.join(', ')}.`);
+  const dias=[...new Set((Array.isArray(f.dias)?f.dias:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<=6&&!taken.has(f.toma+'|'+x)))].sort();
+  if(!foods.length||!dias.length)return;dias.forEach(x=>taken.add(f.toma+'|'+x));
+  fijos.push({toma:f.toma,dias,t:String(f.nombre||'Plato fijo').slice(0,80),foods:foods.slice(0,8)})});
+ const libres=cleanLibres((Array.isArray(r.libres)?r.libres:[]).filter(l=>l&&tomas.has(l.toma)));
+ const cur=$('dislikeOtros').value.split(',').map(s=>s.trim()).filter(Boolean),curN=new Set(cur.map(norm)),used=new Set(fijos.flatMap(f=>f.foods).map(norm));
+ const nuevos=(Array.isArray(r.noGusta)?r.noGusta:[]).map(x=>String(x).trim().slice(0,40)).filter(x=>x&&!curN.has(norm(x))&&![...used].some(u=>u.includes(norm(x))));
+ iaPrev=iaState();
+ iaFijos=fijos;iaLibres=libres;const box=[...document.querySelectorAll('#dislikeBox input')],texto=[];nuevos.forEach(x=>{const e=box.find(b=>norm(b.dataset.t)===norm(x));if(e)e.checked=true;else texto.push(x)});if(texto.length)$('dislikeOtros').value=cur.concat(texto).join(', ').slice(0,300);
+ const dudas=(Array.isArray(r.dudas)?r.dudas:[]).map(x=>String(x).slice(0,200)).filter(Boolean).concat(warn);
+ return {resumen:String(r.resumen||'').slice(0,400),dudas,nuevos}}
+function renderIaRules(){const box=$('iaRules');if(!box)return;const dn=ds=>ds.length===7?'todos los días':ds.length===5&&ds.join()==='0,1,2,3,4'?'de lunes a viernes':ds.length===2&&ds.join()==='5,6'?'el fin de semana':ds.map(d=>DAYS[d].toLowerCase()).join(', ');
+ const li=[...iaFijos.map((f,i)=>`<li><div><span><strong>${esc(f.toma)} fijo</strong>, ${esc(dn(f.dias))}: ${esc(f.t)}</span><small>${esc(f.foods.join(', '))}</small></div><button class="btn s" type="button" data-iaf="${i}">Quitar</button></li>`),...iaLibres.map((l,i)=>`<li><div><span><strong>Comida libre</strong>: ${esc(DAYS[l.dia].toLowerCase())}, ${esc(l.toma.toLowerCase())}</span></div><button class="btn s" type="button" data-ial="${i}">Quitar</button></li>`)];
+ box.innerHTML=li.length?`<p class="hint" style="margin:12px 0 0"><strong>Ajustes que se aplican al menú</strong></p><ul class="iaRules">${li.join('')}</ul><div class="tools" style="margin-top:10px"><button class="btn s" type="button" id="bIAver">Ver el menú</button></div>`:'';
+ box.querySelectorAll('[data-iaf]').forEach(b=>b.onclick=()=>{iaPrev=iaState();iaFijos=iaFijos.filter((_,i)=>i!==+b.dataset.iaf);iaChanged('Ajuste quitado.')});
+ box.querySelectorAll('[data-ial]').forEach(b=>b.onclick=()=>{iaPrev=iaState();iaLibres=iaLibres.filter((_,i)=>i!==+b.dataset.ial);iaChanged('Comida libre quitada.')});
+ if($('bIAver'))$('bIAver').onclick=()=>goto(5,1)}
+function iaChanged(text){$('bIAundo').hidden=!iaPrev;const m=$('iaMsg');m.classList.remove('err');if(text!=null)m.textContent=text;renderIaRules();last=null;render();dirty=true;autoSave()}
+function iaErr(t){const m=$('iaMsg');m.classList.add('err');m.textContent=t}
+async function iaRun(){const txt=$('iaTexto').value.trim();if(!txt){iaErr('Escribe primero las indicaciones.');return}
+ if(typeof missingReq==='function'&&missingReq().length){iaErr('Completa antes las respuestas obligatorias (*) de la hoja Datos.');return}
+ const btn=$('bIA'),box=$('aiBox');btn.disabled=true;box.classList.add('aiBusy');$('iaMsg').classList.remove('err');$('iaMsg').textContent='La IA está preparando los cambios…';
+ try{const {meals,names,ctx}=iaContext();const r=await iaAsk(iaPrompt(ctx,txt));const out=iaApply(r,meals,names);
+  iaChanged([out.resumen||'Cambios aplicados al menú.',out.nuevos.length?'Añadido a «no le gusta»: '+out.nuevos.join(', ')+'.':'',out.dudas.length?'Pendiente de revisar: '+out.dudas.join(' '):''].filter(Boolean).join(' '))}
+ catch(e){iaErr(e&&e.message?e.message:'No se ha podido contactar con la IA.')}
+ finally{btn.disabled=false;box.classList.remove('aiBusy')}}
+$('bIA').onclick=iaRun;
+$('bIAundo').onclick=()=>{if(!iaPrev)return;iaFijos=iaPrev.fijos;iaLibres=iaPrev.libres;$('dislikeOtros').value=iaPrev.dis;document.querySelectorAll('#dislikeBox input').forEach(e=>e.checked=iaPrev.chk.includes(e.id));iaPrev=null;iaChanged('Cambios deshechos.')};
+
+const IA_MODEL=window.IA_MODEL||'gemini-3.8-flash';let appCheckOn=false;
+async function iaAsk(prompt){
+ if(!window.firebase||!firebase.apps.length||!firebase.auth().currentUser)throw Error('Inicia sesión para usar la IA.');
+ if(!appCheckOn)throw Error('La IA todavía no está activada en esta web: falta la clave de protección (App Check).');
+ let ac='';try{ac=(await firebase.appCheck().getToken()).token}catch(e){}
+ if(!ac)throw Error('No se ha podido comprobar la protección de la web. Recarga la página y vuelve a probar.');
+ const o=firebase.app().options,idt=await firebase.auth().currentUser.getIdToken();
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);let res;
+ try{res=await fetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(o.projectId)}/models/${encodeURIComponent(IA_MODEL)}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':o.apiKey,'X-Firebase-AppCheck':ac,'Authorization':'Firebase '+idt,'x-goog-api-client':'gl-js/13.5.1 fire/13.5.1'},
+  body:JSON.stringify({systemInstruction:{parts:[{text:IA_SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:IA_SCHEMA,temperature:0.2}})})}
+ catch(e){throw Error(e.name==='AbortError'?'La IA ha tardado demasiado. Vuelve a probar.':'Sin conexión con la IA. Revisa internet.')}finally{clearTimeout(tm)}
+ if(res.status===429)throw Error('Se ha alcanzado el límite de uso gratuito de la IA por ahora. Espera un minuto y vuelve a probar.');
+ if(!res.ok)throw Error(res.status===403||res.status===401?'La IA no está activada todavía en el proyecto (Firebase AI Logic / App Check).':'La IA no ha respondido (error '+res.status+'). Vuelve a probar.');
+ const j=await res.json();const txt=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+ try{return JSON.parse(txt)}catch(e){throw Error('La IA no ha devuelto una respuesta válida. Prueba a escribirlo de otra forma.')}}
 
 /* ---------- Render ---------- */
 let seed=0,last=null,swaps={},planes=[],portionEdits={};
@@ -1148,13 +1266,13 @@ const downloadBlob=(blob,file)=>{const u=URL.createObjectURL(blob),a=document.cr
 const msg=t=>{$('saveMsg').textContent=t};
 function snapshot(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);o.fa=$('fa').value;o.obj=obj();FLAGS.forEach(f=>o['fl_'+f.id]=$('fl_'+f.id).checked);ALERG.forEach(([id])=>o['al_'+id]=$('al_'+id).checked);
  o.progOn=$('progOn').checked;o.manualFlags=[...manualFlags];o.exD=[0,1,2,3,4,5,6].filter(i=>$('ex_'+i).checked);o.pat2=PAT.filter(p=>$('p2_'+p.id)?.checked).map(p=>p.id);o.visitas=visits;o.planes=planes;o.swaps=swaps;o.portionEdits=portionEdits;
- o.dislikes=[...document.querySelectorAll('#dislikeBox input:checked')].map(e=>e.dataset.t);o.fg=$('fg')?.value??null;o.diu=$('diu')?.value??null;o.seed=seed;o.saved=new Date().toLocaleString('es-ES');return o}
+ o.dislikes=[...document.querySelectorAll('#dislikeBox input:checked')].map(e=>e.dataset.t);o.fg=$('fg')?.value??null;o.diu=$('diu')?.value??null;o.seed=seed;o.iaFijos=iaFijos;o.iaLibres=iaLibres;o.iaTexto=$('iaTexto').value.slice(0,2000);o.saved=new Date().toLocaleString('es-ES');return o}
 const setSel=(id,v)=>{const e=$(id);if(e&&[...e.options].some(x=>x.value===String(v)))e.value=String(v)};
 function load(o){resetForm(true);FIELDS.forEach(k=>{const e=$(k);if(o[k]==null||!e)return;if(e.tagName==='SELECT')setSel(k,o[k]);else e.value=String(o[k]).slice(0,300)});fillFA();setSel('fa',o.fa||'lig');$(o.obj==='perder'?'objPerder':o.obj==='ganar'?'objGanar':'objMant').checked=true;$('progOn').checked=o.progOn!==false;
  (Array.isArray(o.pat2)?o.pat2:[]).forEach(id=>{const e=$('p2_'+id);if(e)e.checked=true});
  state.fg=o.fg;state.diu=o.diu;patExtra();FLAGS.forEach(f=>{if(Array.isArray(o.manualFlags)?o.manualFlags.includes(f.id):!!o['fl_'+f.id])manualFlags.add(f.id)});setFlagsFromPat();ALERG.forEach(([id])=>$('al_'+id).checked=!!o['al_'+id]);
  [0,1,2,3,4,5,6].forEach(i=>$('ex_'+i).checked=Array.isArray(o.exD)&&o.exD.includes(i));visits=Array.isArray(o.visitas)?o.visitas.slice():[];planes=Array.isArray(o.planes)?o.planes.slice():[];swaps={...(o.swaps||{})};portionEdits=cleanPortions(o.portionEdits);
- document.querySelectorAll('#dislikeBox input').forEach(e=>e.checked=Array.isArray(o.dislikes)&&o.dislikes.includes(e.dataset.t));seed=o.seed||0;last=null;goto(4,1);renderProg()}
+ document.querySelectorAll('#dislikeBox input').forEach(e=>e.checked=Array.isArray(o.dislikes)&&o.dislikes.includes(e.dataset.t));seed=o.seed||0;iaFijos=cleanFijos(o.iaFijos);iaLibres=cleanLibres(o.iaLibres);iaPrev=null;$('iaTexto').value=typeof o.iaTexto==='string'?o.iaTexto.slice(0,2000):'';$('iaMsg').textContent='';$('bIAundo').hidden=true;renderIaRules();last=null;goto(4,1);renderProg()}
 function results(){const q=norm($('pSearch').value),box=$('pRes');
  if(!col){box.innerHTML='<p class="hint" style="padding:8px">Inicia sesión para ver tus pacientes.</p>';box.hidden=false;return}
  const L=rows.filter(r=>!q||norm(r.d.nombre).includes(q)).slice(0,30);
@@ -1164,7 +1282,7 @@ $('pSearch').addEventListener('input',results);$('pSearch').addEventListener('fo
 $('pSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){$('pRes').hidden=true}if(e.key==='Enter'){e.preventDefault();$('pRes').querySelector('button')?.click()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('pRes').hidden=true});
 let formEpoch=0,saving=false;
-function resetForm(keepView){formEpoch++;manualFlags.clear();curId=null;curVersion=null;planes=[];swaps={};portionEdits={};visits=[];seed=0;$('pSearch').value='';
+function resetForm(keepView){formEpoch++;iaFijos=[];iaLibres=[];iaPrev=null;if($('iaTexto'))$('iaTexto').value='';if($('iaMsg'))$('iaMsg').textContent='';if($('bIAundo'))$('bIAundo').hidden=true;if($('iaRules'))$('iaRules').innerHTML='';manualFlags.clear();curId=null;curVersion=null;planes=[];swaps={};portionEdits={};visits=[];seed=0;$('pSearch').value='';
  FIELDS.forEach(k=>{const e=$(k);if(!e)return;if(e.tagName==='SELECT')e.selectedIndex=0;else e.value=''});
  const d=new Date();$('inicio').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  $('sexo').value='M';fillFA();$('fa').value='lig';$('ritmo').value='500';$('tomas').value='5';$('exTipo').value='gym';$('exMin').value='60';$('iddsi').value='4';$('iddsiL').value='0';
@@ -1215,7 +1333,7 @@ function cleanPatient(d){
  if(Array.isArray(d.manualFlags))o.manualFlags=d.manualFlags.filter(x=>FLAGS.some(f=>f.id===x));
  o.pat2=Array.isArray(d.pat2)?d.pat2.filter(x=>PAT.some(p=>p.id===x)):[];
  o.dislikes=Array.isArray(d.dislikes)?d.dislikes.filter(x=>typeof x==='string').map(x=>x.slice(0,60)).slice(0,100):[];
- o.seed=Number.isInteger(d.seed)&&d.seed>=0&&d.seed<1e6?d.seed:0;
+ o.seed=Number.isInteger(d.seed)&&d.seed>=0&&d.seed<1e6?d.seed:0;o.iaFijos=cleanFijos(d.iaFijos);o.iaLibres=cleanLibres(d.iaLibres);if(typeof d.iaTexto==='string')o.iaTexto=d.iaTexto.slice(0,2000);
  o.portionEdits=cleanPortions(d.portionEdits);o.swaps={};if(d.swaps&&typeof d.swaps==='object')Object.entries(d.swaps).slice(0,200).forEach(([k,v])=>{if(/^[0-6]\|[A-Za-zñáéíóú ]{3,25}(\|[12])?$/.test(k)&&Number.isInteger(v)&&v>=0&&v<1000)o.swaps[k]=v});
  o.visitas=Array.isArray(d.visitas)?d.visitas.slice(0,500).map(v=>v&&typeof v==='object'&&ISO.test(v.f)&&nm(v.p,20,400)!=null?{f:v.f,p:v.p,cin:nm(v.cin,30,250),g:nm(v.g,1,80),a:nm(v.a,0,10),n:str(v.n,500)||''}:null).filter(Boolean):[];
  if(typeof d.progOn==='boolean')o.progOn=d.progOn;
@@ -1237,6 +1355,7 @@ async function startCloud(){
  catch(e){lView('lOffline');lMsg('');return}
  lMsg('');
  if(!firebase.apps.length)firebase.initializeApp(cfg);
+ if(window.APP_CHECK_KEY){try{if(!firebase.appCheck)await addScript('lib/firebase-app-check-compat.js');firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(window.APP_CHECK_KEY),true);appCheckOn=true}catch(e){appCheckOn=false}}
  auth=firebase.auth();auth.languageCode='es';try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){lView('lOffline');lMsg('No se pudo establecer una sesión segura.');return}Store.fs=firebase.firestore();Store.mode='cloud';
  auth.onAuthStateChanged(async u=>{
   if(Store.unsub){Store.unsub();Store.unsub=null}

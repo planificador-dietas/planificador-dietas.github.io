@@ -9,11 +9,11 @@ service cloud.firestore {
     function mapa(d, k, max) { return !(k in d) || (d[k] is map && d[k].size() <= max); }
     function fichaValida() {
       let d = request.resource.data;
-      return d.keys().hasOnly(["al_altramuces", "al_apio", "al_cacahuete", "al_crustaceos", "al_frutos", "al_gluten", "al_huevo", "al_leche", "al_moluscos", "al_mostaza", "al_pescado", "al_sesamo", "al_soja", "al_sulfitos", "alergOtras", "cadera", "cintura", "dislikeOtros", "dislikes", "diu", "edad", "estado", "exD", "exMet", "exMin", "exOtro", "exTipo", "fa", "fag", "fg", "fl_bajaFibra", "fl_bajaK", "fl_bajaP", "fl_bajaPurinas", "fl_hiposodica", "fl_sinGluten", "fl_sinLactosa", "fl_textura", "fl_vegetariana", "formula", "gPct", "iddsi", "iddsiL", "ingHab", "inicio", "kcalMan", "manualFlags", "metodo", "nombre", "obj", "pBic", "pMode", "pSub", "pSup", "pTri", "pVal", "pat", "pat2", "peso", "pesoHab", "pesoMode", "pesoObj", "planes", "portionEdits", "progFase", "progOn", "progPct", "ritmo", "saved", "seed", "sexo", "swaps", "talla", "tomas", "visitas", "creado", "modificado"])
+      return d.keys().hasOnly(["al_altramuces", "al_apio", "al_cacahuete", "al_crustaceos", "al_frutos", "al_gluten", "al_huevo", "al_leche", "al_moluscos", "al_mostaza", "al_pescado", "al_sesamo", "al_soja", "al_sulfitos", "alergOtras", "cadera", "cintura", "dislikeOtros", "dislikes", "diu", "edad", "estado", "exD", "exMet", "exMin", "exOtro", "exTipo", "fa", "fag", "fg", "fl_bajaFibra", "fl_bajaK", "fl_bajaP", "fl_bajaPurinas", "fl_hiposodica", "fl_sinGluten", "fl_sinLactosa", "fl_textura", "fl_vegetariana", "formula", "gPct", "iddsi", "iddsiL", "ingHab", "inicio", "kcalMan", "manualFlags", "metodo", "nombre", "obj", "pBic", "pMode", "pSub", "pSup", "pTri", "pVal", "pat", "pat2", "peso", "pesoHab", "pesoMode", "pesoObj", "planes", "portionEdits", "progFase", "progOn", "progPct", "ritmo", "saved", "seed", "sexo", "swaps", "talla", "tomas", "visitas", "creado", "modificado", "iaFijos", "iaLibres", "iaTexto"])
         && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 120
         && txt(d, 'alergOtras', 300) && txt(d, 'dislikeOtros', 300) && txt(d, 'exOtro', 120) && txt(d, 'modificado', 60) && txt(d, 'creado', 60)
         && lista(d, 'visitas', 500) && lista(d, 'planes', 200) && lista(d, 'manualFlags', 20) && lista(d, 'pat2', 40) && lista(d, 'exD', 7) && lista(d, 'dislikes', 100)
-        && mapa(d, 'swaps', 200) && mapa(d, 'portionEdits', 1000);
+        && mapa(d, 'swaps', 200) && mapa(d, 'portionEdits', 1000) && lista(d, 'iaFijos', 12) && lista(d, 'iaLibres', 14) && txt(d, 'iaTexto', 2000);
     }
     match /dietistas/{uid}/pacientes/{pid} {
       allow read, delete: if esDuenio(uid);
