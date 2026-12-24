@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-htllMZgZq9tVAMrqd3WUuJGYn3Pb8vUEWAX0i8GrLmo=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-nOjkf3FiO6y2MAkRNcroR0+8SmEnmvdrOH0gkSlbX8w=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -198,6 +198,10 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
    <label>Fecha de inicio del plan<input id="inicio" type="date"></label>
    <label>Nombre y apellidos del/de la profesional<input id="dietista" placeholder="Ej.: Laura Martín Pons" autocomplete="name"><span class="hint">Aparece en el plan en PDF que entregas al paciente.</span></label>
   </div>
+  <div class="grid2">
+   <label>Nombre de la consulta (opcional)<input id="consulta" placeholder="Ej.: Nutrición Riera" autocomplete="organization"><span class="hint">Sale en la portada del PDF.</span></label>
+   <div><label>Logo para el PDF (opcional)<input id="logoFile" type="file" accept="image/png,image/jpeg"></label><div class="tools" style="margin-top:6px"><img id="logoPrev" alt="Logo de la consulta" hidden style="max-height:48px;max-width:160px;border-radius:6px;background:#fff;padding:4px"><button class="btn s" type="button" id="logoDel" hidden>Quitar logo</button><span id="logoMsg" class="hint" role="status"></span></div></div>
+  </div>
   <details class="more"><summary>Riesgo de realimentación (si hay bajo peso o ha perdido peso)</summary><div>
    <p class="hint">Se valora con los criterios NICE junto con el IMC y el peso habitual. Si hay riesgo, la app empieza con 10–20 kcal/kg.</p>
    <div class="grid2"><label>Días comiendo casi nada<input id="ayunoDias" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
@@ -344,6 +348,25 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
   <label>Notas de la consulta<input id="vNotas" placeholder="Ej.: cumple el plan entre semana, cuesta el fin de semana"></label>
   <div class="tools"><button class="btn t" type="button" id="bVisit">Añadir revisión</button><span id="vMsg" class="hint" role="status"></span></div>
   <div id="prog"></div>
+  <div class="blk" id="ingBlk"><h3>Registro de ingesta (recordatorio de 24 horas)</h3>
+   <p class="hint">Apunta lo que comió un día (normalmente ayer), alimento a alimento y en crudo. La app suma la energía y los nutrientes y los compara con el plan.</p>
+   <div class="grid2">
+    <label>Fecha<input id="iFecha" type="date"></label>
+    <label>Toma<select id="iToma"><option>Desayuno</option><option>Media mañana</option><option>Comida</option><option>Merienda</option><option>Cena</option><option>Recena</option><option>Otra</option></select></label>
+    <label>Alimento<input id="iAli" list="aliList" autocomplete="off" placeholder="Escribe y elige de la lista"></label>
+    <label>Cantidad (g o ml)<input id="iCant" type="number" inputmode="decimal" step="any" min="1"></label>
+   </div>
+   <datalist id="aliList"></datalist>
+   <div class="tools"><button class="btn t" type="button" id="bIng">Añadir alimento</button><span id="iMsg" class="hint" role="status"></span></div>
+   <div id="ingRes"></div>
+  </div>
+  <div class="blk" id="labBlk"><h3>Analíticas</h3>
+   <p class="hint">Rellena solo los valores que tengas. Los rangos son orientativos: manda el informe del laboratorio.</p>
+   <label>Fecha de la analítica<input id="labFecha" type="date"></label>
+   <div class="grid3" id="labInputs"></div>
+   <div class="tools"><button class="btn t" type="button" id="bLab">Añadir analítica</button><span id="labMsg" class="hint" role="status"></span></div>
+   <div id="labRes"></div>
+  </div>
  </section>
 
  <div class="navb"><button class="btn s" type="button" id="bPrev">Anterior</button><button class="btn t" type="button" id="bNext">Siguiente</button></div>
@@ -678,6 +701,16 @@ function fillFA(){const s=$('sexo').value,v=$('fa').value||'lig';$('fa').innerHT
 fillFA();
 {const d=new Date();$('inicio').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 try{$('dietista').value=localStorage.getItem('dietista')||''}catch(e){}
+let logoData=null;try{logoData=localStorage.getItem('logo')||null;$('consulta').value=localStorage.getItem('consulta')||''}catch(e){}
+function showLogo(){$('logoPrev').hidden=!logoData;if(logoData)$('logoPrev').src=logoData;$('logoDel').hidden=!logoData}
+showLogo();
+$('consulta').addEventListener('change',()=>{try{localStorage.setItem('consulta',$('consulta').value.slice(0,80))}catch(e){}});
+$('logoDel').addEventListener('click',()=>{logoData=null;try{localStorage.removeItem('logo')}catch(e){}$('logoFile').value='';$('logoMsg').textContent='Logo quitado.';showLogo()});
+$('logoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(!/^image\/(png|jpeg)$/.test(f.type)||f.size>4e6){$('logoMsg').textContent='Usa una imagen PNG o JPG de menos de 4 MB.';return}
+ const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width,240/im.height),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
+  logoData=cv.toDataURL('image/jpeg',.9);try{localStorage.setItem('logo',logoData);$('logoMsg').textContent='Logo guardado en este navegador.'}catch(err){$('logoMsg').textContent='Logo listo para este PDF (el navegador no deja guardarlo).'}showLogo()};im.onerror=()=>{$('logoMsg').textContent='No se ha podido leer la imagen.'};im.src=rd.result};rd.readAsDataURL(f)});
+
 const state={};
 const pat=()=>PAT.find(x=>x.id===$('pat').value)||PAT[0];
 const manualFlags=new Set();
@@ -1333,6 +1366,7 @@ const pdfTxt=s=>String(s).replace(/≤/g,'máx. ').replace(/≥/g,'mín. ').repl
 let libP=null;
 function loadLibs(){if(libP)return libP;const add=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
  libP=add('lib/jspdf.umd.min.js').then(()=>add('lib/jspdf.plugin.autotable.min.js'));libP.catch(()=>libP=null);return libP}
+function equivRows(c){const by={};Object.entries(P).forEach(([pool,L])=>L.forEach(o=>{const g=GRP.get(o);if(!g||g==='ver'||!okOpt(o,c))return;(by[g]=by[g]||new Map()).set(o.t,o)}));return ['far','pro','lac','fru','gra'].filter(g=>by[g]).flatMap(g=>[...by[g].values()].sort((a,b)=>a.t.localeCompare(b.t,'es')).slice(0,40).map((o,i)=>[i?'':pdfTxt(GRN[g].n),pdfTxt(cap(o.t)),pdfTxt(amt(o,1))]))}
 async function makePdf(){
  const current=last, msg=t=>{if($('pdfMsg'))$('pdfMsg').textContent=t};msg('Preparando el PDF…');
  try{await loadLibs()}catch(e){msg('No se pudo cargar el generador de PDF. Revisa la conexión.');return}
@@ -1341,9 +1375,9 @@ async function makePdf(){
  const doc=new jsPDF({unit:'mm',format:'a4'}),W=210,T=[11,85,99],A=[255,140,66];
  const name=$('nombre').value||'Paciente',diet=$('dietista').value;
  // portada
- doc.setFillColor(...T);doc.rect(0,0,W,52,'F');doc.setFillColor(...A);doc.circle(190,8,26,'F');
+ doc.setFillColor(...T);doc.rect(0,0,W,52,'F');if(!logoData){doc.setFillColor(...A);doc.circle(190,8,26,'F')}
  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(26);doc.text('Plan de alimentación',14,24);
- doc.setFontSize(13);doc.setFont('helvetica','normal');doc.text(pdfTxt(`${name} · ${dateRange()}`),14,34);if(diet)doc.text(pdfTxt(`Dietista: ${diet}`),14,42);
+ doc.setFontSize(13);doc.setFont('helvetica','normal');doc.text(pdfTxt(`${name} · ${dateRange()}`),14,34);if(diet)doc.text(pdfTxt(`Dietista: ${diet}`),14,42);const consul=$('consulta').value.trim();if(consul){doc.setFontSize(10);doc.text(pdfTxt(consul),14,49)}if(logoData){try{const ip=doc.getImageProperties(logoData),k=Math.min(44/ip.width,32/ip.height),w=ip.width*k,h=ip.height*k;doc.setFillColor(255,255,255);doc.roundedRect(W-14-w-4,10,w+4,h+4,2,2,'F');doc.addImage(logoData,'JPEG',W-14-w-2,12,w,h)}catch(e){}}
  doc.setTextColor(13,42,48);let y=64;
  const line=(t,b)=>{doc.setFont('helvetica',b?'bold':'normal');const L=doc.splitTextToSize(pdfTxt(t),W-28);if(y+L.length*5>285){doc.addPage();y=18}doc.text(L,14,y);y+=L.length*5+1};
  doc.setFontSize(11);line(`Plan revisado por ${$('dietista').value.trim()} el ${new Date().toLocaleDateString('es-ES')}. Cantidades calculadas por intercambios y ajustadas con tablas de composición (valores medios orientativos).`);line('Este plan es individual. Si tienes una enfermedad, síguelo bajo la prescripción y la supervisión de tu profesional sanitario.');if(isDiab(c))line('Junto a cada comida del menú verás las raciones de hidratos de carbono (1 ración = 10 g).');if(c.prog.on)line(`Fase ${c.prog.fase} de ${c.prog.N} del cambio progresivo: ${fmt(c.kcal)} kcal/día. Iremos ajustando poco a poco hasta ${fmt(c.prog.T)} kcal/día en las próximas revisiones.`);doc.setFontSize(16);line('Tu plan en números',1);doc.setFontSize(11);
@@ -1378,10 +1412,12 @@ async function makePdf(){
  recipes(week).forEach((r,ri)=>{if(y>250){doc.addPage();y=18}doc.setFillColor(255,240,228);doc.rect(12,y-4.5,186,7,'F');doc.setFontSize(12);line(`R${ri+1}. ${r.t}`,1);doc.setFontSize(10);line('Ingredientes: '+r.ing);r.st.forEach((s,i)=>line(`${i+1}. ${s}`));y+=3});
  // evolución
  if(visits.length){doc.addPage();y=18;doc.setFontSize(16);line('Tu evolución',1);doc.autoTable({startY:y,theme:'grid',headStyles:{fillColor:T},styles:{fontSize:10},margin:{left:14,right:14},head:[['Fecha','Peso','Cambio','Cintura','% grasa']],body:visits.map((v,i)=>[fdate(v.f),`${fmt(v.p,1)} kg`,i?`${v.p-visits[i-1].p>0?'+':''}${fmt(v.p-visits[i-1].p,1)} kg`:'inicio',v.cin?fmt(v.cin,1)+' cm':'-',v.g?fmt(v.g,1)+' %':'-'])})}
+ // equivalencias
+ doc.addPage();y=18;doc.setFontSize(16);line('Cambios equivalentes',1);doc.setFontSize(10);line('Si un día no tienes un alimento, cámbialo por otro del mismo grupo. Mira cuántas raciones son los gramos de tu menú (gramos del menú entre gramos de 1 ración) y toma las mismas raciones del otro alimento. Ejemplo: 60 g de pan son 3 raciones de 20 g; equivalen a 3 raciones de arroz.');doc.autoTable({startY:y,theme:'grid',headStyles:{fillColor:T},styles:{fontSize:9},margin:{left:14,right:14},head:[['Grupo','Alimento','1 ración']],body:equivRows(c)});
  // compra
  doc.addPage();y=18;doc.setFontSize(16);line('Lista de la compra semanal',1);
  doc.autoTable({startY:y,theme:'grid',headStyles:{fillColor:T},styles:{fontSize:10},margin:{left:14,right:14},head:[['Alimento','Cantidad para 1 semana']],body:shopping(week).map(([t,v])=>[pdfTxt(cap(t)),pdfTxt(v)])});
- const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.text(pdfTxt(`${name}${diet?' · '+diet:''} · página ${i} de ${pages}`),12,h-6)}
+ const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.text(pdfTxt(`${name}${diet?' · '+diet:''}${$('consulta').value.trim()?' · '+$('consulta').value.trim():''} · página ${i} de ${pages}`),12,h-6)}
  const blob=doc.output('blob'),file=`Plan ${name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'paciente'}.pdf`;
  downloadBlob(blob,file);msg('PDF descargado.');savePlan(true)
 }
@@ -1438,7 +1474,66 @@ function nextPlanHtml(){const lp=planes[planes.length-1];if(!lp)return '';const 
  <div class="rows"><div><span>Plan anterior (${fdate(lp.f)})</span><b>${fmt(lp.kcal)} kcal/día</b></div><div><span>Plan nuevo, recalculado con el peso de hoy</span><b>${fmt(c.kcal)} kcal/día</b></div>${c.prog.on?`<div><span>Cambio progresivo</span><b>fase ${c.prog.fase} de ${c.prog.N}</b></div>`:''}<div><span>Platos</span><b>${same?'iguales que el plan anterior':'distintos al plan anterior'}</b></div></div>
  <div class="tools"><button class="btn" type="button" id="bNextPlan">Ver y descargar el plan nuevo</button>${same?'<button class="btn s" type="button" id="bNewMenu">Cambiar los platos</button>':''}</div>
  <p class="hint">Se abre en la hoja Menú. Al descargar el PDF queda guardado como un plan más en el historial.</p></div>`}
-function renderProg(){renderProg0();const box=$('prog'),h=nextPlanHtml();if(!h)return;box.insertAdjacentHTML('afterbegin',h);
+/* ---------- Registro de ingesta y analíticas ---------- */
+let ingestas=[],labs=[];
+const ING_TOMAS=['Desayuno','Media mañana','Comida','Merienda','Cena','Recena','Otra'];
+const ymdOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const isYmd=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
+function ingNames(){const s=new Set(Object.keys(COMP_RAW));if(composition.size)composition.forEach((v,k)=>s.add(k.split('|')[0]));return [...s].sort((a,b)=>a.localeCompare(b,'es'))}
+function cleanIng(raw){return (Array.isArray(raw)?raw:[]).slice(-60).map(d=>d&&isYmd(d.f)?{f:d.f,items:(Array.isArray(d.items)?d.items:[]).slice(0,80).map(i=>i&&typeof i.t==='string'&&typeof i.g==='number'&&isFinite(i.g)&&i.g>0&&i.g<=3000?{t:i.t.slice(0,80),g:i.g,m:ING_TOMAS.includes(i.m)?i.m:'Otra'}:null).filter(Boolean)}:null).filter(d=>d&&d.items.length)}
+const LAB=[['glu','Glucosa en ayunas','mg/dl',70,99],['hba1c','HbA1c','%',4,5.6],['ct','Colesterol total','mg/dl',null,199],['ldl','Colesterol LDL','mg/dl',null,115],['hdl','Colesterol HDL','mg/dl',s=>s==='M'?50:40,null],['tg','Triglicéridos','mg/dl',null,149],
+ ['cre','Creatinina','mg/dl',s=>s==='M'?0.5:0.7,s=>s==='M'?1.1:1.3],['fg','Filtrado glomerular','ml/min',60,null],['k','Potasio','mEq/l',3.5,5],['pf','Fósforo','mg/dl',2.5,4.5],['na','Sodio','mEq/l',135,145],['alb','Albúmina','g/dl',3.5,5],
+ ['hb','Hemoglobina','g/dl',s=>s==='M'?12:13,s=>s==='M'?16:17],['ferr','Ferritina','ng/ml',s=>s==='M'?15:30,s=>s==='M'?150:400],['vitd','Vitamina D (25-OH)','ng/ml',30,100],['au','Ácido úrico','mg/dl',null,s=>s==='M'?6:7]];
+const labLim=(x,s)=>typeof x==='function'?x(s):x;
+function labFlag(k,v,s){const L=LAB.find(x=>x[0]===k);if(!L)return '';const lo=labLim(L[3],s),hi=labLim(L[4],s);return lo!=null&&v<lo?'bajo':hi!=null&&v>hi?'alto':''}
+function cleanLabs(raw){return (Array.isArray(raw)?raw:[]).slice(-100).map(l=>{if(!l||!isYmd(l.f))return null;const v={};LAB.forEach(([k])=>{const x=l.v&&l.v[k];if(typeof x==='number'&&isFinite(x)&&x>=0&&x<10000)v[k]=x});return Object.keys(v).length?{f:l.f,v}:null}).filter(Boolean)}
+function ingTot(items){const t={kcal:0,hc:0,p:0,g:0,fibra:0,sodio:0,potasio:0,fosforo:0,calcio:0,hierro:0},miss=[];items.forEach(i=>{const cp=compOf({t:i.t});if(!cp){miss.push(i.t);return}COMP_KEYS.forEach(k=>t[k]+=cp[k]*i.g/100)});t.kcal=t.hc*4+t.p*4+t.g*9;return {t,miss}}
+const segSave=()=>{if(typeof autoSave==='function')autoSave()};
+function renderIng(){const box=$('ingRes');if(!box)return;
+ if(!$('aliList').options.length)$('aliList').innerHTML=ingNames().map(t=>`<option value="${esc(t)}">`).join('');
+ if(!$('iFecha').value)$('iFecha').value=ymdOf(new Date(Date.now()-864e5));
+ if(!ingestas.length){box.innerHTML='<p class="hint">Todavía no hay registros de ingesta.</p>';return}
+ let c=null;try{c=calc();if(c.errs.length)c=null}catch(e){c=null}
+ const tg=c?{kcal:c.kcal,hc:c.macro.hc.g,p:c.macro.p.g,g:c.macro.g.g}:null;
+ const dif=(a,b)=>{if(!(b>0))return '';const p=(a-b)/b*100;const s=`${p>0?'+':''}${fmt(p,0)} %`;return Math.abs(p)>10?`<span class="bad">${s}</span>`:s};
+ box.innerHTML=ingestas.slice().reverse().map(d=>{const di=ingestas.indexOf(d),{t,miss}=ingTot(d.items),pc=(v,f)=>t.kcal>0?fmt(v*f/t.kcal*100,0)+' %':'—';
+  const row=(n,k,u,f)=>`<tr><td>${n}</td><td class="n">${fmt(t[k])} ${u}${f?` (${pc(t[k],f)})`:''}</td><td class="n">${tg?fmt(tg[k])+' '+u:'—'}</td><td class="n">${tg?dif(t[k],tg[k]):''}</td></tr>`;
+  const byM=ING_TOMAS.map(m=>[m,d.items.filter(i=>i.m===m)]).filter(([,L])=>L.length);
+  const obs=[];if(t.fibra<25)obs.push(`Fibra ${fmt(t.fibra)} g: por debajo de 25 g.`);if(t.sodio>2000)obs.push(`Sodio de los alimentos ${fmt(t.sodio)} mg: por encima de 2000 mg (sin contar la sal añadida).`);if(t.calcio<800)obs.push(`Calcio ${fmt(t.calcio)} mg: por debajo de lo recomendado.`);if(c&&c.pw>0)obs.push(`Proteínas: ${fmt(t.p/c.pw,2)} g/kg.`);if(miss.length)obs.push(`Sin datos de composición: ${miss.join(', ')}.`);
+  return `<div class="recipe" style="margin-top:10px"><h4>${fdate(d.f)} · ${fmt(t.kcal)} kcal</h4>
+   <div class="scroll"><table><thead><tr><th>Nutriente</th><th class="n">Comió</th><th class="n">Plan</th><th class="n">Diferencia</th></tr></thead><tbody>${row('Energía','kcal','kcal')}${row('Hidratos','hc','g',4)}${row('Proteínas','p','g',4)}${row('Grasas','g','g',9)}</tbody></table></div>
+   ${obs.map(o=>`<div class="warnS">${esc(o)}</div>`).join('')}
+   <ul class="hint" style="margin:6px 0 0;padding-left:18px">${byM.map(([m,L])=>`<li><strong>${esc(m)}</strong> (${fmt(ingTot(L).t.kcal)} kcal): ${L.map(i=>`${esc(i.t)} ${fmt(i.g)} g <button class="btn s" type="button" data-ingdel="${di}|${d.items.indexOf(i)}" aria-label="Quitar ${esc(i.t)}" style="min-height:28px;padding:0 8px">×</button>`).join(' · ')}</li>`).join('')}</ul>
+   <div class="tools"><button class="btn s" type="button" data-inghab="${di}">Usar como «lo que come ahora» (${fmt(Math.round(t.kcal/10)*10)} kcal)</button><button class="btn s" type="button" data-ingday="${di}">Quitar este día</button></div></div>`}).join('');
+ box.querySelectorAll('[data-ingdel]').forEach(b=>b.onclick=()=>{const [di,ii]=b.dataset.ingdel.split('|').map(Number);ingestas[di].items.splice(ii,1);ingestas=ingestas.filter(d=>d.items.length);renderIng();segSave()});
+ box.querySelectorAll('[data-ingday]').forEach(b=>b.onclick=()=>{const d=ingestas[+b.dataset.ingday];ingestas.splice(+b.dataset.ingday,1);renderIng();segSave();$('iMsg').textContent=`Registro del ${fdate(d.f)} quitado.`});
+ box.querySelectorAll('[data-inghab]').forEach(b=>b.onclick=()=>{const t=ingTot(ingestas[+b.dataset.inghab].items).t;$('ingHab').value=String(Math.round(t.kcal/10)*10);render();segSave();$('iMsg').textContent=`Anotado en la hoja Objetivo: come unas ${fmt(Math.round(t.kcal/10)*10)} kcal. Si el cambio es grande, el plan irá por fases.`})}
+$('bIng').onclick=()=>{const f=$('iFecha').value,t=$('iAli').value.trim(),g=num('iCant'),m=$('iToma').value;
+ if(!isYmd(f)||!t||!(g>0&&g<=3000)){$('iMsg').textContent='Pon la fecha, el alimento y la cantidad.';return}
+ const name=ingNames().find(x=>norm(x)===norm(t));if(!name){$('iMsg').textContent=`«${t}» no está en la tabla de composición: elige uno de la lista.`;return}
+ let d=ingestas.find(x=>x.f===f);if(!d){d={f,items:[]};ingestas.push(d);ingestas.sort((a,b)=>a.f.localeCompare(b.f))}
+ if(d.items.length>=80){$('iMsg').textContent='Máximo 80 alimentos por día.';return}
+ d.items.push({t:name,g,m});$('iAli').value='';$('iCant').value='';$('iMsg').textContent=`Añadido: ${name}, ${fmt(g)} g.`;renderIng();segSave();$('iAli').focus()};
+function renderLabs(){const box=$('labRes');if(!box)return;const s=$('sexo').value;
+ if(!$('labInputs').children.length)$('labInputs').innerHTML=LAB.map(([k,n,u])=>`<label>${n} (${u})<input id="lab_${k}" type="number" inputmode="decimal" step="any" min="0"></label>`).join('');
+ if(!$('labFecha').value)$('labFecha').value=ymdOf(new Date());
+ if(!labs.length){box.innerHTML='<p class="hint">Todavía no hay analíticas.</p>';return}
+ const L=labs.slice(-6),keys=LAB.filter(([k])=>labs.some(l=>l.v[k]!=null));
+ const spark=k=>{const pts=labs.filter(l=>l.v[k]!=null);if(pts.length<2)return '';const vs=pts.map(l=>l.v[k]),mn=Math.min(...vs),mx=Math.max(...vs),r=mx-mn||1;return `<svg viewBox="0 0 80 24" width="80" height="24" role="img" aria-label="Evolución"><polyline points="${pts.map((l,i)=>`${(i/(pts.length-1)*76+2).toFixed(1)},${(22-(l.v[k]-mn)/r*20).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--t)" stroke-width="2"/></svg>`};
+ const ref=([,, ,lo,hi])=>{const a=labLim(lo,s),b=labLim(hi,s);return a!=null&&b!=null?`${fmt(a,1)}–${fmt(b,1)}`:a!=null?`≥ ${fmt(a,1)}`:`≤ ${fmt(b,1)}`};
+ const last=labs[labs.length-1].v,notes=[];let c=null;try{c=calc()}catch(e){}
+ if(c){if(last.k>5&&!c.fl.bajaK)notes.push('Potasio alto en la última analítica: valora marcar «bajo en potasio» en la hoja Salud.');if(last.pf>4.5&&!c.fl.bajaP)notes.push('Fósforo alto en la última analítica: valora marcar «bajo en fósforo».');if(last.hba1c>=6.5&&!isDiab(c))notes.push('HbA1c de 6,5 % o más: es un valor del rango de diabetes. Coméntalo con su médico.');if(last.alb<3.5)notes.push('Albúmina baja: puede indicar desnutrición o inflamación. Valora el cribado y los criterios GLIM.');if(last.vitd<20)notes.push('Vitamina D por debajo de 20 ng/ml: deficiencia. Valora con su médico la suplementación.');if(last.ferr!=null&&labFlag('ferr',last.ferr,s)==='bajo')notes.push('Ferritina baja: depósitos de hierro bajos.')}
+ const fgBtn=$('fg')&&last.fg!=null&&String(last.fg)!==$('fg').value?`<button class="btn s" type="button" id="bLabFg">Usar el FG de ${fmt(last.fg)} ml/min en la hoja Salud</button>`:'';
+ box.innerHTML=`<div class="scroll"><table><thead><tr><th>Parámetro</th><th>Referencia</th>${L.map(l=>`<th class="n">${fdate(l.f)}</th>`).join('')}<th>Evolución</th></tr></thead><tbody>${keys.map(K=>`<tr><td>${K[1]} <small>(${K[2]})</small></td><td>${ref(K)}</td>${L.map(l=>{const v=l.v[K[0]];if(v==null)return '<td class="n">—</td>';const fl=labFlag(K[0],v,s);return `<td class="n">${fl?`<span class="bad">${fmt(v,1)} ${fl==='alto'?'↑':'↓'}</span>`:fmt(v,1)}</td>`}).join('')}<td>${spark(K[0])}</td></tr>`).join('')}</tbody></table></div>
+  ${notes.map(n=>`<div class="warnS">${esc(n)}</div>`).join('')}
+  <div class="tools">${fgBtn}${L.map(l=>`<button class="btn s" type="button" data-labdel="${labs.indexOf(l)}">Quitar la del ${fdate(l.f)}</button>`).join('')}</div>`;
+ if($('bLabFg'))$('bLabFg').onclick=()=>{$('fg').value=String(last.fg);state.fg=$('fg').value;render();renderLabs();segSave();$('labMsg').textContent='FG pasado a la hoja Salud: el cálculo ya lo usa.'};
+ box.querySelectorAll('[data-labdel]').forEach(b=>b.onclick=()=>{const l=labs[+b.dataset.labdel];labs.splice(+b.dataset.labdel,1);renderLabs();segSave();$('labMsg').textContent=`Analítica del ${fdate(l.f)} quitada.`})}
+$('bLab').onclick=()=>{const f=$('labFecha').value,v={};LAB.forEach(([k])=>{const x=num('lab_'+k);if(x>=0&&x<10000)v[k]=x});
+ if(!isYmd(f)||!Object.keys(v).length){$('labMsg').textContent='Pon la fecha y al menos un valor.';return}
+ const ex=labs.find(l=>l.f===f);if(ex)Object.assign(ex.v,v);else{labs.push({f,v});labs.sort((a,b)=>a.f.localeCompare(b.f))}
+ LAB.forEach(([k])=>$('lab_'+k).value='');$('labMsg').textContent=`Analítica del ${fdate(f)} ${ex?'actualizada':'añadida'}.`;renderLabs();segSave()};
+function renderProg(){renderIng();renderLabs();renderProg0();const box=$('prog'),h=nextPlanHtml();if(!h)return;box.insertAdjacentHTML('afterbegin',h);
  $('bNextPlan').onclick=()=>goto(5,1);if($('bNewMenu'))$('bNewMenu').onclick=()=>{const lp=planes[planes.length-1];seed=(lp.seed||0)+1;swaps={};portionEdits={};render();renderProg();autoSave()}}
 function renderProg0(){
  const c=calc(),box=$('prog');if(!$('vPeso').value&&c.P>0)$('vPeso').placeholder=String(c.P).replace('.',',');
@@ -1487,13 +1582,13 @@ let col=null,rows=[],curId=null,curVersion=null;
 const downloadBlob=(blob,file)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 const msg=t=>{$('saveMsg').textContent=t};
 function snapshot(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);o.fa=$('fa').value;o.obj=obj();FLAGS.forEach(f=>o['fl_'+f.id]=$('fl_'+f.id).checked);ALERG.forEach(([id])=>o['al_'+id]=$('al_'+id).checked);
- o.progOn=$('progOn').checked;o.manualFlags=[...manualFlags];o.exD=[0,1,2,3,4,5,6].filter(i=>$('ex_'+i).checked);o.pat2=PAT.filter(p=>$('p2_'+p.id)?.checked).map(p=>p.id);o.visitas=visits;o.planes=planes;o.swaps=swaps;o.portionEdits=portionEdits;
+ o.progOn=$('progOn').checked;o.manualFlags=[...manualFlags];o.exD=[0,1,2,3,4,5,6].filter(i=>$('ex_'+i).checked);o.pat2=PAT.filter(p=>$('p2_'+p.id)?.checked).map(p=>p.id);o.visitas=visits;o.ingestas=ingestas;o.analiticas=labs;o.planes=planes;o.swaps=swaps;o.portionEdits=portionEdits;
  o.dislikes=[...document.querySelectorAll('#dislikeBox input:checked')].map(e=>e.dataset.t);o.fg=$('fg')?.value??null;o.diu=$('diu')?.value??null;o.renalGuia=$('renalGuia')?.value??null;o.diabPatron=$('diabPatron')?.value??null;o.seed=seed;o.iaFijos=iaFijos;o.iaLibres=iaLibres;o.iaTexto=$('iaTexto').value.slice(0,2000);o.saved=new Date().toLocaleString('es-ES');return o}
 const setSel=(id,v)=>{const e=$(id);if(e&&[...e.options].some(x=>x.value===String(v)))e.value=String(v)};
 function load(o){resetForm(true);FIELDS.forEach(k=>{const e=$(k);if(o[k]==null||!e)return;if(e.tagName==='SELECT')setSel(k,o[k]);else e.value=String(o[k]).slice(0,300)});fillFA();setSel('fa',o.fa||'lig');$(o.obj==='perder'?'objPerder':o.obj==='ganar'?'objGanar':'objMant').checked=true;$('progOn').checked=o.progOn!==false;
  (Array.isArray(o.pat2)?o.pat2:[]).forEach(id=>{const e=$('p2_'+id);if(e)e.checked=true});
  state.fg=o.fg;state.diu=o.diu;state.renalGuia=o.renalGuia;state.diabPatron=o.diabPatron;patExtra();FLAGS.forEach(f=>{if(Array.isArray(o.manualFlags)?o.manualFlags.includes(f.id):!!o['fl_'+f.id])manualFlags.add(f.id)});setFlagsFromPat();ALERG.forEach(([id])=>$('al_'+id).checked=!!o['al_'+id]);
- [0,1,2,3,4,5,6].forEach(i=>$('ex_'+i).checked=Array.isArray(o.exD)&&o.exD.includes(i));visits=Array.isArray(o.visitas)?o.visitas.slice():[];planes=Array.isArray(o.planes)?o.planes.slice():[];swaps={...(o.swaps||{})};portionEdits=cleanPortions(o.portionEdits);
+ [0,1,2,3,4,5,6].forEach(i=>$('ex_'+i).checked=Array.isArray(o.exD)&&o.exD.includes(i));visits=Array.isArray(o.visitas)?o.visitas.slice():[];ingestas=cleanIng(o.ingestas);labs=cleanLabs(o.analiticas);planes=Array.isArray(o.planes)?o.planes.slice():[];swaps={...(o.swaps||{})};portionEdits=cleanPortions(o.portionEdits);
  document.querySelectorAll('#dislikeBox input').forEach(e=>e.checked=Array.isArray(o.dislikes)&&o.dislikes.includes(e.dataset.t));seed=o.seed||0;iaFijos=cleanFijos(o.iaFijos);iaLibres=cleanLibres(o.iaLibres);iaPrev=null;$('iaTexto').value=typeof o.iaTexto==='string'?o.iaTexto.slice(0,2000):'';$('iaMsg').textContent='';$('bIAundo').hidden=true;renderIaRules();last=null;goto(4,1);renderProg()}
 function results(){const q=norm($('pSearch').value),box=$('pRes');
  if(!col){box.innerHTML='<p class="hint" style="padding:8px">Inicia sesión para ver tus pacientes.</p>';box.hidden=false;return}
@@ -1504,7 +1599,7 @@ $('pSearch').addEventListener('input',results);$('pSearch').addEventListener('fo
 $('pSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){$('pRes').hidden=true}if(e.key==='Enter'){e.preventDefault();$('pRes').querySelector('button')?.click()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('pRes').hidden=true});
 let formEpoch=0,saving=false;
-function resetForm(keepView){formEpoch++;iaFijos=[];iaLibres=[];iaPrev=null;if($('iaTexto'))$('iaTexto').value='';if($('iaMsg'))$('iaMsg').textContent='';if($('bIAundo'))$('bIAundo').hidden=true;if($('iaRules'))$('iaRules').innerHTML='';manualFlags.clear();curId=null;curVersion=null;planes=[];swaps={};portionEdits={};visits=[];seed=0;$('pSearch').value='';
+function resetForm(keepView){formEpoch++;iaFijos=[];iaLibres=[];iaPrev=null;if($('iaTexto'))$('iaTexto').value='';if($('iaMsg'))$('iaMsg').textContent='';if($('bIAundo'))$('bIAundo').hidden=true;if($('iaRules'))$('iaRules').innerHTML='';manualFlags.clear();curId=null;curVersion=null;planes=[];swaps={};portionEdits={};visits=[];ingestas=[];labs=[];seed=0;$('pSearch').value='';
  FIELDS.forEach(k=>{const e=$(k);if(!e)return;if(e.tagName==='SELECT')e.selectedIndex=0;else e.value=''});
  const d=new Date();$('inicio').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  $('sexo').value='M';fillFA();$('fa').value='lig';$('ritmo').value='500';$('tomas').value='5';$('exTipo').value='gym';$('exMin').value='60';$('iddsi').value='4';$('iddsiL').value='0';
@@ -1555,7 +1650,7 @@ function cleanPatient(d){
  if(Array.isArray(d.manualFlags))o.manualFlags=d.manualFlags.filter(x=>FLAGS.some(f=>f.id===x));
  o.pat2=Array.isArray(d.pat2)?d.pat2.filter(x=>PAT.some(p=>p.id===x)):[];
  o.dislikes=Array.isArray(d.dislikes)?d.dislikes.filter(x=>typeof x==='string').map(x=>x.slice(0,60)).slice(0,100):[];
- o.seed=Number.isInteger(d.seed)&&d.seed>=0&&d.seed<1e6?d.seed:0;o.iaFijos=cleanFijos(d.iaFijos);o.iaLibres=cleanLibres(d.iaLibres);if(typeof d.iaTexto==='string')o.iaTexto=d.iaTexto.slice(0,2000);
+ o.ingestas=cleanIng(d.ingestas);o.analiticas=cleanLabs(d.analiticas);o.seed=Number.isInteger(d.seed)&&d.seed>=0&&d.seed<1e6?d.seed:0;o.iaFijos=cleanFijos(d.iaFijos);o.iaLibres=cleanLibres(d.iaLibres);if(typeof d.iaTexto==='string')o.iaTexto=d.iaTexto.slice(0,2000);
  o.portionEdits=cleanPortions(d.portionEdits);o.swaps={};if(d.swaps&&typeof d.swaps==='object')Object.entries(d.swaps).slice(0,200).forEach(([k,v])=>{if(/^[0-6]\|[A-Za-zñáéíóú ]{3,25}(\|[12])?$/.test(k)&&Number.isInteger(v)&&v>=0&&v<1000)o.swaps[k]=v});
  o.visitas=Array.isArray(d.visitas)?d.visitas.slice(0,500).map(v=>v&&typeof v==='object'&&ISO.test(v.f)&&nm(v.p,20,400)!=null?{f:v.f,p:v.p,cin:nm(v.cin,30,250),g:nm(v.g,1,80),a:nm(v.a,0,10),n:str(v.n,500)||''}:null).filter(Boolean):[];
  if(typeof d.progOn==='boolean')o.progOn=d.progOn;
