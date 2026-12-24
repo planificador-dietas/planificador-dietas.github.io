@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6ovQlO5p0VWZBRItOaGuJpwlRTdiikne1uchTMh4UgA=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-htllMZgZq9tVAMrqd3WUuJGYn3Pb8vUEWAX0i8GrLmo=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -190,6 +190,7 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
    <label>Talla (cm) *<input id="talla" type="number" inputmode="decimal" step="any" required></label>
    <label>Peso habitual (kg)<input id="pesoHab" type="number" inputmode="decimal" step="any" placeholder="opcional"></label>
    <label id="pesoPreL" hidden>Peso antes del embarazo (kg)<input id="pesoPre" type="number" inputmode="decimal" step="any"></label>
+   <label id="embGuiaL" hidden>Referencia de embarazo y lactancia<select id="embGuia"><option value="efsa">EFSA (guía europea)</option><option value="temario">Temario de clase</option></select></label>
    <label>Estado fisiológico<select id="estado"><option value="">Ninguno</option><option value="e1">Embarazo 1.er trim.</option><option value="e2">Embarazo 2.º trim.</option><option value="e3">Embarazo 3.er trim.</option><option value="lac">Lactancia</option></select></label>
   </div>
   <label>Actividad física (tabla RDA) *<select id="fa"></select></label>
@@ -201,6 +202,27 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
    <p class="hint">Se valora con los criterios NICE junto con el IMC y el peso habitual. Si hay riesgo, la app empieza con 10–20 kcal/kg.</p>
    <div class="grid2"><label>Días comiendo casi nada<input id="ayunoDias" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
    <label>Otros factores<select id="realiRiesgo"><option value="">Ninguno</option><option value="lab">Potasio, fósforo o magnesio bajos en la analítica</option><option value="alc">Alcohol, insulina, quimioterapia, antiácidos o diuréticos</option><option value="ambos">Los dos</option></select></label></div>
+  </div></details>
+  <details class="more" id="cribDet"><summary>Cribado y diagnóstico nutricional (MUST, MNA-SF, GLIM)</summary><div>
+   <p class="hint">Primero el cribado y, si sale riesgo, el diagnóstico con los criterios GLIM. El IMC y la pérdida de peso salen de los datos de arriba (peso actual y peso habitual).</p>
+   <div class="grid2">
+    <label>¿En cuánto tiempo perdió ese peso?<select id="perdT"><option value="">No lo sé / no ha perdido</option><option value="6">En los últimos 6 meses o menos</option><option value="12">Hace más de 6 meses</option></select></label>
+    <label>Enfermedad aguda sin comer (o previsto) más de 5 días<select id="mustAg"><option value="">No</option><option value="1">Sí</option></select></label>
+   </div>
+   <div id="mnaBox" hidden><h4>MNA-SF (65 años o más)</h4><div class="grid2">
+    <label>A. ¿Ha comido menos en los últimos 3 meses (apetito, digestión, masticar o tragar)?<select id="mnaA"><option value="">Sin valorar</option><option value="0">Mucho menos</option><option value="1">Algo menos</option><option value="2">Igual</option></select></label>
+    <label>B. Pérdida de peso en los últimos 3 meses<select id="mnaB"><option value="">Sin valorar</option><option value="0">Más de 3 kg</option><option value="1">No lo sabe</option><option value="2">Entre 1 y 3 kg</option><option value="3">No ha perdido</option></select></label>
+    <label>C. Movilidad<select id="mnaC"><option value="">Sin valorar</option><option value="0">De la cama al sillón</option><option value="1">Se mueve por casa</option><option value="2">Sale de casa</option></select></label>
+    <label>D. Enfermedad aguda o estrés psicológico en los últimos 3 meses<select id="mnaD"><option value="">Sin valorar</option><option value="0">Sí</option><option value="2">No</option></select></label>
+    <label>E. Problemas neuropsicológicos<select id="mnaE"><option value="">Sin valorar</option><option value="0">Demencia o depresión grave</option><option value="1">Demencia leve</option><option value="2">Ninguno</option></select></label>
+   </div><p class="hint">La pregunta F (IMC) se puntúa sola.</p></div>
+   <h4>Diagnóstico GLIM</h4>
+   <div class="grid2">
+    <label>Masa muscular<select id="glimMus"><option value="">No valorada / normal</option><option value="1">Déficit leve o moderado</option><option value="2">Déficit grave</option></select><span class="hint">Con bioimpedancia, DEXA o TAC; si no hay, perímetro de la pantorrilla y fuerza de prensión.</span></label>
+    <label>Ingesta o absorción<select id="glimIng"><option value="">Normal</option><option value="1">Reducida</option></select><span class="hint">50 % o menos de lo que necesita durante más de 1 semana, cualquier reducción durante más de 2 semanas, o malabsorción.</span></label>
+    <label>Inflamación o carga de enfermedad<select id="glimInf"><option value="">No</option><option value="ag">Enfermedad aguda o lesión grave</option><option value="cr">Enfermedad crónica</option></select></label>
+   </div>
+   <div id="cribRes"></div>
   </div></details>
   <details class="more"><summary>Medidas corporales (opcional)</summary><div>
    <p class="hint">Perímetros con cinta métrica flexible, sin apretar la piel, con la persona de pie y relajada.</p>
@@ -245,6 +267,7 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
    <label>¿Qué ejercicio?<input id="exOtro" placeholder="Ej.: kitesurf"></label>
    <label>Intensidad (MET)<input id="exMet" type="number" inputmode="decimal" step="any" placeholder="suave 3 · moderada 5 · intensa 8"><span class="hint">Si no lo sabes: suave 3, moderada 5, intensa 8.</span></label>
   </div>
+  <label>Perfil deportivo (reparto de hidratos y proteínas por kilo)<select id="depPerfil"><option value="">No aplicar (reparto de la patología)</option><option value="ligero">Baja intensidad o técnica · HC 3–5 g/kg</option><option value="moderado">Moderado, unos 60 min al día · HC 5–7 g/kg</option><option value="alto">Resistencia, 1–3 h al día · HC 6–10 g/kg</option><option value="muy">Muy alto, más de 4 h al día · HC 8–12 g/kg</option><option value="fuerza">Fuerza o hipertrofia · HC 4–7 g/kg, proteínas 1,6–2 g/kg</option></select><span class="hint">Si lo eliges, hidratos y proteínas se calculan en g/kg según las guías de nutrición deportiva, y las grasas quedan entre el 20 y el 35 %.</span></label>
   <div id="exBox"></div>
   <details class="more"><summary>Ajustes avanzados del cálculo</summary><div>
    <div class="grid2">
@@ -409,7 +432,7 @@ const PAT=[
   si:['Enriquecer platos (aceite, frutos secos, huevo, leche en polvo)','Batidos caseros'],no:['Comidas muy voluminosas y poco energéticas']},
  {id:'diabetes',n:'Diabetes mellitus',P:{pct:17},G:35,
   obj:['Mantener la glucemia en rango y evitar hipo e hiperglucemias','Peso saludable y prevención cardiovascular'],
-  pauta:[['Hidratos','Complejos, de bajo índice glucémico, repartidos en 5–6 tomas. Cuenta raciones de 10 g de HC.'],['Proteínas','16–18 % del VET, de buena calidad.'],['Grasas','35–40 %, priorizando AGMI y AGPI (omega-3); limita saturadas y trans.'],['Fibra','≥25–30 g/día: frena la subida de glucosa.'],['Tomas','Individualiza el número de tomas según el tratamiento (insulina, antidiabéticos) y las glucemias: no todas las personas necesitan 5–6.']],
+  pauta:[['Reparto','No hay un reparto ideal de hidratos, proteínas y grasas (ADA): el de la app es un punto de partida. Individualízalo según sus hábitos, glucemias y tratamiento. Patrones con evidencia: mediterráneo y bajo en hidratos.'],['Hidratos','Complejos, de bajo índice glucémico, repartidos en 5–6 tomas. Cuenta raciones de 10 g de HC.'],['Proteínas','16–18 % del VET, de buena calidad.'],['Grasas','35–40 %, priorizando AGMI y AGPI (omega-3); limita saturadas y trans.'],['Fibra','≥25–30 g/día: frena la subida de glucosa.'],['Tomas','Individualiza el número de tomas según el tratamiento (insulina, antidiabéticos) y las glucemias: no todas las personas necesitan 5–6.']],
   si:['Legumbres, cereales integrales, verduras','Fruta entera (no zumo)','Horarios regulares'],no:['Azúcar, zumos, refrescos, bollería','"Productos para diabéticos" (no son necesarios)','Alcohol']},
  {id:'hta',n:'Hipertensión arterial',P:{pct:16},G:30,flags:['hiposodica'],
   obj:['Bajar y controlar la presión arterial','Reducir el riesgo cardiovascular'],
@@ -429,7 +452,7 @@ const PAT=[
   si:['Cereales no integrales','Verduras y legumbres en remojo y doble cocción (tira el agua)'],no:['Sal y ultraprocesados','Alimentos ricos en potasio sin remojo']},
  {id:'erc',n:'Enfermedad renal crónica (sin diálisis)',P:{gkg:0.8},G:33,kcalkg:[30,35],flags:['hiposodica','bajaK','bajaP'],fg:true,
   obj:['Frenar el avance de la enfermedad','Prevenir la desnutrición','Reducir la uremia y la acidosis, controlar la tensión'],
-  pauta:[['Energía','Normo o hipercalórica según la valoración.'],['Proteínas','FG >25 ml/min: 0,8 g/kg/día. FG <25: 0,6 g/kg/día.'],['Hidratos','Complejos pero bajos en potasio: cereales NO integrales.'],['Fibra','12–15 g por cada 1000 kcal, vigilando potasio y fósforo.'],['Grasas','Buen aporte, priorizando AGMI.'],['Potasio','Restringir según el potasio en sangre (analítica), la diuresis y la medicación (IECA, ARA-II, diuréticos ahorradores de potasio), no solo por la diuresis.'],['Fósforo y calcio','Restringir algo el fósforo y asegurar el calcio.']],
+  pauta:[['Energía','Normo o hipercalórica según la valoración.'],['Proteínas','KDOQI 2020 (por defecto): con FG por debajo de 60 ml/min y el paciente estable, 0,55–0,60 g/kg/día (0,6–0,8 si hay diabetes), con al menos la mitad de alto valor biológico. La muy baja (0,28–0,43 g/kg) solo con cetoanálogos y seguimiento estrecho. Temario: FG >25 ml/min 0,8 g/kg; FG <25 0,6 g/kg.'],['Hidratos','Complejos pero bajos en potasio: cereales NO integrales.'],['Fibra','12–15 g por cada 1000 kcal, vigilando potasio y fósforo.'],['Grasas','Buen aporte, priorizando AGMI.'],['Potasio','Restringir según el potasio en sangre (analítica), la diuresis y la medicación (IECA, ARA-II, diuréticos ahorradores de potasio), no solo por la diuresis.'],['Fósforo y calcio','Restringir algo el fósforo y asegurar el calcio.']],
   si:['Remojo de legumbres y verduras cambiando el agua','Hierbas en lugar de sal'],no:['Embutidos, fiambres, precocinados','Integrales, frutos secos, chocolate, lácteos en exceso']},
  {id:'hd',n:'Hemodiálisis',P:{gkg:1.2},G:33,fag:1.0,kcalkg:[30,35],flags:['hiposodica','bajaK','bajaP'],liq:'diuresis',
   obj:['Prevenir la desnutrición (muy frecuente)','Controlar sodio, potasio, fósforo y líquidos'],
@@ -495,7 +518,7 @@ const MEALS={3:[['Desayuno',25],['Comida',45],['Cena',30]],4:[['Desayuno',20],['
 const P={
  panDes:[{t:'pan aproteico',g:16,only:'hipoP',f:['ap']},{t:'pan integral',g:20,a:['gluten'],f:['fi','na','k','pf']},{t:'pan blanco',g:20,a:['gluten'],f:['na']},{t:'pan sin sal',g:20,a:['gluten'],only:'hiposodica'},{t:'pan sin gluten',g:20,f:['na'],only:'sinGluten'},{t:'tortitas de arroz',g:12,f:['dur']}],
  avena:[{t:'copos de avena',g:15,st:'en seco',a:['gluten'],f:['fi','pf']},{t:'copos de avena sin gluten',g:15,st:'en seco',f:['fi','pf'],only:'sinGluten'}],
- arroz:[{t:'arroz integral',g:15,st:'en crudo',ck:3,ckw:'cocido',f:['fi','k','pf']},{t:'arroz',g:15,st:'en crudo',ck:3,ckw:'cocido'}],
+ arroz:[{t:'arroz aproteico',g:12,only:'hipoP',f:['ap']},{t:'arroz integral',g:15,st:'en crudo',ck:3,ckw:'cocido',f:['fi','k','pf']},{t:'arroz',g:15,st:'en crudo',ck:3,ckw:'cocido'}],
  pasta:[{t:'pasta aproteica',g:12,only:'hipoP',f:['ap']},{t:'pasta integral',g:15,st:'en crudo',ck:2.5,ckw:'cocida',a:['gluten'],f:['fi','k','pf']},{t:'pasta',g:15,st:'en crudo',ck:2.5,ckw:'cocida',a:['gluten']},{t:'pasta sin gluten',g:15,st:'en crudo',ck:2.5,ckw:'cocida',only:'sinGluten'}],
  patata:[{t:'patata',g:50,st:'pelada, en crudo'}],
  lentejas:[{t:'lentejas',g:20,st:'en seco',ck:2.5,ckw:'cocidas',f:['k','pf','fi']}],
@@ -546,7 +569,7 @@ const COMP_RAW={
  'pan sin gluten':[48,3,6,5,450,100,80,20,1],'tortitas de arroz':[79,8,3,4,60,290,330,10,1.5],'pan aproteico':[60,0.5,6,3,20,20,15,20,0.5],
  'copos de avena':[60,13,7,10,5,380,450,50,4.5],'copos de avena sin gluten':[60,13,7,10,5,380,450,50,4.5],
  'arroz integral':[74,7.5,2.7,3.5,5,230,300,20,1.5],'arroz':[78,7,0.6,1,5,100,110,10,0.8],
- 'pasta integral':[62,13,2.5,8,5,300,260,40,3.5],'pasta':[71,12,1.5,3,5,200,180,20,1.5],'pasta sin gluten':[78,6,1.5,2,5,150,120,10,1],'pasta aproteica':[85,0.5,0.5,1,10,20,15,15,0.3],
+ 'pasta integral':[62,13,2.5,8,5,300,260,40,3.5],'pasta':[71,12,1.5,3,5,200,180,20,1.5],'pasta sin gluten':[78,6,1.5,2,5,150,120,10,1],'pasta aproteica':[85,0.5,0.5,1,10,20,15,15,0.3],'arroz aproteico':[87,0.4,0.5,1,10,15,15,10,0.2],
  'patata':[16,2,0.1,1.5,5,420,50,8,0.5],'lentejas':[50,23,1.5,11,5,680,380,40,7],'garbanzos':[50,20,5.5,15,25,800,360,100,6],'alubias blancas':[45,21,1.5,20,15,1300,400,130,6],
  'quinoa':[64,14,6,7,5,560,450,50,4.5],'cuscús integral':[70,12,1.5,5,10,200,200,25,2],'cuscús':[72,12.8,0.6,2.5,10,170,170,25,1.1],
  'merluza':[0,16,1.8,0,100,290,200,30,0.4],'bacalao fresco':[0,17.7,0.7,0,80,400,200,20,0.4],'lenguado':[0,16.5,1.5,0,100,300,200,30,0.6],'rape':[0,15,1.5,0,20,300,200,10,0.4],
@@ -661,12 +684,25 @@ const manualFlags=new Set();
 function setFlagsFromPat(){const required=new Set([pat(),...PAT.filter(x=>$('p2_'+x.id)?.checked)].flatMap(x=>x.flags||[]));FLAGS.forEach(f=>{const e=$('fl_'+f.id);e.checked=required.has(f.id)||manualFlags.has(f.id);e.disabled=required.has(f.id)})}
 function patExtra(){const p=pat();let h='';
  if(p.fg)h+=`<label>Filtrado glomerular (ml/min)<input id="fg" type="number" inputmode="decimal" step="any" value="${esc(state.fg??30)}"></label>`;
+ if(p.fg)h+=`<label>Referencia para la proteína<select id="renalGuia"><option value="kdoqi">KDOQI 2020 (guía vigente)</option><option value="temario" ${state.renalGuia==='temario'?'selected':''}>Temario de clase</option></select></label>`;
+ if(p.id==='diabetes')h+=`<label>Patrón de alimentación<select id="diabPatron"><option value="med">Mediterráneo (HC ≈ 48 %)</option><option value="bajo" ${state.diabPatron==='bajo'?'selected':''}>Bajo en hidratos (HC ≈ 40 %)</option></select></label>`;
  if(p.fg||p.liq)h+=`<label>Diuresis (ml/24 h)<input id="diu" type="number" inputmode="decimal" step="any" value="${esc(state.diu??1200)}"></label>`;
  $('patExtra').innerHTML=h;$('patExtra').style.display=h?'grid':'none'}
 const num=id=>{const e=$(id);return e?parseFloat(String(e.value).replace(',','.')):NaN};
 const obj=()=>document.querySelector('input[name=obj]:checked')?.value||'mant';
 
 /* ---------- Cálculos ---------- */
+function cribado(E,Pa,Tm,ph){const imc=Pa/(Tm*Tm),pt=$('perdT').value,perd=ph>0&&Pa>0&&ph>Pa?(ph-Pa)/ph*100:0;
+ const must=(imc>20?0:imc>=18.5?1:2)+(pt==='6'?(perd>10?2:perd>=5?1:0):0)+($('mustAg').value==='1'?2:0);
+ let mna=null,mnaFalta=0;if(E>=65){const it=['mnaA','mnaB','mnaC','mnaD','mnaE'].map(id=>$(id).value);mnaFalta=it.filter(v=>v==='').length;mna=it.reduce((a,v)=>a+(+v||0),0)+(imc<19?0:imc<21?1:imc<23?2:3)}
+ const old=E>=70,lossS=!perd||!pt?0:pt==='6'?(perd>10?2:perd>5?1:0):(perd>20?2:perd>10?1:0),bmiS=old?(imc<20?2:imc<22?1:0):(imc<18.5?2:imc<20?1:0),musS=+$('glimMus').value||0,ph2=Math.max(lossS,bmiS,musS);
+ const inf=$('glimInf').value,eti=$('glimIng').value==='1'||!!inf;
+ const cat=inf==='ag'?'relacionada con enfermedad aguda o lesión':inf==='cr'?'relacionada con enfermedad crónica con inflamación':'por ingesta insuficiente o malabsorción, sin inflamación';
+ const dx=ph2&&eti?`Desnutrición ${ph2===2?'grave (estadio 2)':'moderada (estadio 1)'} ${cat}`:'';
+ const why=[lossS?`pérdida de peso del ${fmt(perd,1)} %`:'',bmiS?`IMC ${fmt(imc,1)}${old?' con 70 años o más':''}`:'',musS?(musS===2?'déficit grave de masa muscular':'déficit de masa muscular'):''].filter(Boolean);
+ const msg=dx?'':ph2&&!eti?`Hay criterio fenotípico (${why.join(', ')}) pero falta uno etiológico: valora la ingesta y la inflamación`:eti&&!ph2?'Hay criterio etiológico pero ninguno fenotípico: no cumple GLIM':'';
+ return {must,mustR:must===0?'riesgo bajo':must===1?'riesgo medio':'riesgo alto',perd,pt,mna,mnaFalta,mnaR:mna==null?'':mna>=12?'estado nutricional normal':mna>=8?'riesgo de desnutrición':'desnutrición',glim:{dx,why,msg,ph:ph2,eti}}}
+function cribHtml(c){const k=c.crib;return `<div class="note"><strong>MUST: ${k.must} (${k.mustR})</strong>${k.perd>0&&!k.pt?'. Indica en cuánto tiempo perdió peso para puntuarlo.':''}${k.mna!=null?(k.mnaFalta?`<br><strong>MNA-SF:</strong> faltan ${k.mnaFalta} de 5 preguntas para puntuarlo.`:`<br><strong>MNA-SF: ${k.mna}/14 (${k.mnaR})</strong>`):''}<br><strong>GLIM:</strong> ${k.glim.dx?esc(k.glim.dx)+' ('+esc(k.glim.why.join(', '))+').':esc(k.glim.msg||'sin criterios de desnutrición marcados')+'.'}</div>`}
 function calc(){
  const s=$('sexo').value,E=num('edad'),Pact=num('peso'),preg=['e1','e2','e3'].includes($('estado').value),Ppre=num('pesoPre'),P0=preg&&Ppre>0?Ppre:Pact;let T=num('talla');if(T>0&&T<3)T*=100;
  const p=pat(),fl={};FLAGS.forEach(f=>fl[f.id]=$('fl_'+f.id).checked);
@@ -690,7 +726,7 @@ function calc(){
   return s==='M'?[655+9.6*w+1.8*T-4.7*E,`655 + (9,6 × ${fmt(w,1)}) + (1,8 × ${fmt(T)}) − (4,7 × ${fmt(E)})`]:[66+13.7*w+5*T-6.8*E,`66 + (13,7 × ${fmt(w,1)}) + (5 × ${fmt(T)}) − (6,8 × ${fmt(E)})`]};
  const [geb,gebTxt]=gebOf(pc);const gebAct=gebOf(P0)[0];
  let fag=num('fag');if(!(fag>0))fag=p.fag||1;
- const est=$('estado').value,estK={e1:0,e2:350,e3:450,lac:500}[est]||0;
+ const est=$('estado').value,efsa=$('embGuia').value!=='temario',estK=(efsa?{e1:70,e2:260,e3:500,lac:500}:{e1:0,e2:350,e3:450,lac:500})[est]||0;
  const exD=[0,1,2,3,4,5,6].filter(i=>$('ex_'+i).checked),ext=$('exTipo').value==='otro'?['otro',$('exOtro').value.trim()||'otro ejercicio',num('exMet')>1?Math.min(20,num('exMet')):5]:(EXT.find(e=>e[0]===$('exTipo').value)||EXT.find(e=>e[0]==='gym')),exMin=num('exMin')||0,exK=exD.length?Math.round((ext[2]-1)*P0*exMin/60):0;
  let aj=0;const ritmo=+$('ritmo').value;
  if(mode!=='obj'){if(o==='perder')aj=-ritmo;else if(o==='ganar')aj=ritmo;else if(p.ajuste)aj=p.ajuste}
@@ -712,27 +748,43 @@ function calc(){
  if(o==='ganar'&&pObj<=P0)warns.push('El peso objetivo es menor o igual que el actual: revisa el objetivo.');
  if(kcal<gebAct&&o==='perder')warns.push(`Las kcal (${fmt(kcal)}) quedan por debajo de su GEB actual (${fmt(gebAct)}): no se recomienda bajar del gasto basal.`);
  if(kcal<(s==='M'?1200:1500))warns.push(`Menos de ${s==='M'?'1200':'1500'} kcal/día es difícil de cubrir en nutrientes sin supervisión estrecha.`);
- if(est==='e1')warns.push('Embarazo 1.er trimestre: no se aumenta la energía. Ácido fólico (y yodo) según la indicación del profesional responsable.');
+ if(est==='e1')warns.push(efsa?'Embarazo 1.er trimestre: solo +70 kcal/día (EFSA). Ácido fólico y yodo según la indicación del profesional responsable.':'Embarazo 1.er trimestre: no se aumenta la energía. Ácido fólico (y yodo) según la indicación del profesional responsable.');if(est&&est!=='e1'&&efsa)warns.push(`${est==='lac'?'Lactancia':'Embarazo'} (EFSA): +${estK} kcal/día y +${({e2:9,e3:28,lac:19})[est]} g de proteína al día${est==='lac'?' durante los 6 primeros meses de lactancia exclusiva':''}.`);
  
  if(p.kcalkg){const kk=kcal/pc;if(kk<p.kcalkg[0]-0.5||kk>p.kcalkg[1]+0.5)warns.push(`Para esta patología se recomiendan ${p.kcalkg[0]===p.kcalkg[1]?p.kcalkg[0]:p.kcalkg[0]+'–'+p.kcalkg[1]} kcal/kg y salen ${fmt(kk,1)}. Puedes ajustar el factor de agresión o poner las kcal a mano.`)}
  // proteínas
  const ph=num('pesoHab');
  let pm=$('pMode').value,pv=num('pVal'),pDef=p.P;
  if(est==='e2'||est==='e3'||est==='lac')pDef={pct:15};
- if(p.fg){const fg=num('fg');if(fg>0&&fg<25)pDef={gkg:0.6}}
+ const diabAll=[p,...sec].some(x=>x.id==='diabetes'),renalG=$('renalGuia')?.value||'kdoqi';let kdoqiLow=false;
+ if(p.fg){const fg=num('fg');if(renalG==='kdoqi'){if(fg>0&&fg<60){pDef={gkg:diabAll?0.7:0.6};kdoqiLow=true}}else if(fg>0&&fg<25)pDef={gkg:0.6}}
+ const dPat=p.id==='diabetes'?($('diabPatron')?.value||'med'):'med';if(dPat==='bajo'&&!est)pDef={pct:20};
  if(pm==='auto'){if(pDef.gkg){pm='gkg';pv=pDef.gkg}else{pm='pct';pv=pDef.pct}}
  if(!(pv>0))pv=pm==='gkg'?(pDef.gkg||1):(pDef.pct||15);
  const pw=imc>=30&&mode==='actual'?ajust:pc;
  let protG,protPct;if(pm==='gkg'){protG=pv*pw;protPct=protG*400/kcal}else{protPct=pv;protG=kcal*pv/400}
- const renalLow=(pDef.gkg&&pDef.gkg<0.8)||(p.P.gkg&&p.P.gkg<0.8),pFloor=renalLow?0:(est==='lac'?1.3:['e2','e3'].includes(est)?1.1:E>=65||o==='perder'?1.0:0.8);
- if(pFloor&&protG<pFloor*pw-0.5){if($('pMode').value==='auto'){protG=pFloor*pw;protPct=protG*400/kcal;warns.push(`Proteínas subidas al mínimo de ${fmt(pFloor,1)} g/kg (${fmt(protG)} g/día)${est==='lac'?' en la lactancia':['e2','e3'].includes(est)?' en el embarazo':E>=65?' por tener 65 años o más':o==='perder'?' para conservar la masa muscular mientras pierde peso':''}.`)}else warns.push(`Las proteínas quedan en ${fmt(protG/pw,2)} g/kg: por debajo del mínimo recomendado (${fmt(pFloor,1)} g/kg).`)}
+ const renalLow=(pDef.gkg&&pDef.gkg<0.8)||(p.P.gkg&&p.P.gkg<0.8),efsaP=est&&efsa?({e1:1,e2:9,e3:28,lac:19})[est]:0,pFloor=renalLow?0:(efsaP?0.83:est==='lac'?1.3:['e2','e3'].includes(est)?1.1:E>=65||o==='perder'?1.0:0.8),floorG=pFloor*pw+(renalLow?0:efsaP);
+ if(pFloor&&protG<floorG-0.5){if($('pMode').value==='auto'){protG=floorG;protPct=protG*400/kcal;warns.push(efsaP?`Proteínas subidas al mínimo de la EFSA: 0,83 g/kg + ${efsaP} g ${est==='lac'?'por la lactancia':'por el trimestre'} (${fmt(protG)} g/día).`:`Proteínas subidas al mínimo de ${fmt(pFloor,1)} g/kg (${fmt(protG)} g/día)${est==='lac'?' en la lactancia':['e2','e3'].includes(est)?' en el embarazo':E>=65?' por tener 65 años o más':o==='perder'?' para conservar la masa muscular mientras pierde peso':''}.`)}else warns.push(`Las proteínas quedan en ${fmt(protG/pw,2)} g/kg: por debajo del mínimo recomendado (${fmt(floorG/pw,2)} g/kg).`)}
+ if(kdoqiLow&&$('pMode').value==='auto')warns.push(`ERC con FG por debajo de 60 (KDOQI 2020): ${diabAll?'0,7 g/kg (rango 0,6–0,8 con diabetes)':'0,6 g/kg (rango 0,55–0,60)'}. Solo con el paciente estable y en seguimiento, y con al menos la mitad de la proteína de alto valor biológico.`);
  const protLow=protG/pw<0.75;
- let gPct=num('gPct');if(!(gPct>0))gPct=p.G;
+ let gPct=num('gPct');const gMan=gPct>0;if(!gMan)gPct=dPat==='bajo'&&!est?40:p.G;
+ const DEP={ligero:[3,5,1.2,'baja intensidad o técnica'],moderado:[5,7,1.4,'moderado, unos 60 min al día'],alto:[6,10,1.5,'resistencia, 1–3 h al día'],muy:[8,12,1.6,'muy alto, más de 4 h al día'],fuerza:[4,7,1.8,'fuerza o hipertrofia']},dep=DEP[$('depPerfil').value];let depInfo=null;
+ if(dep){if(renalLow||est)warns.push('El perfil deportivo no se aplica con dieta hipoproteica, embarazo o lactancia.');
+  else if($('pMode').value!=='auto'||gMan)warns.push('El perfil deportivo no se aplica porque has puesto a mano las proteínas o las grasas.');
+  else{const pg=Math.max(protG,dep[2]*pw);protG=pg;protPct=pg*400/kcal;let hcP=(dep[0]+dep[1])/2*pw*400/kcal;gPct=100-protPct-hcP;
+   if(gPct<20){gPct=20;hcP=100-protPct-gPct}else if(gPct>35){gPct=35;hcP=100-protPct-gPct}
+   const hgk=kcal*hcP/400/pw;depInfo={n:dep[3],hgk,pgk:pg/pw};
+   if(hgk<dep[0]-0.05)warns.push(`Perfil deportivo (${dep[3]}): con ${fmt(kcal)} kcal los hidratos quedan en ${fmt(hgk,1)} g/kg, por debajo de ${dep[0]}–${dep[1]} g/kg. Si entrena tanto, probablemente necesita más energía.`);
+   else if(hgk>dep[1]+0.05)warns.push(`Perfil deportivo (${dep[3]}): los hidratos quedan en ${fmt(hgk,1)} g/kg, por encima de ${dep[0]}–${dep[1]} g/kg. Revisa si las kcal son demasiadas para su entrenamiento.`);
+   else warns.push(`Perfil deportivo (${dep[3]}): hidratos ${fmt(hgk,1)} g/kg (rango ${dep[0]}–${dep[1]}) y proteínas ${fmt(pg/pw,1)} g/kg. Reparte la proteína en 4–5 tomas de 20–40 g, una después de entrenar.`)}}
+ if(dPat==='bajo'&&!est&&!gMan)warns.push('Diabetes con patrón bajo en hidratos: punto de partida de 40 % HC, 20 % proteínas y 40 % grasas (sobre todo aceite de oliva y frutos secos). Ajústalo a sus glucemias y a su tratamiento.');
  const hcPct=100-protPct-gPct;
  const macro={hc:{pct:hcPct,kcal:kcal*hcPct/100,g:kcal*hcPct/400},p:{pct:protPct,kcal:protG*4,g:protG},g:{pct:gPct,kcal:kcal*gPct/100,g:kcal*gPct/900}};
- if(hcPct<45)warns.push(`Los hidratos quedan en ${fmt(hcPct,1)} %, por debajo del 45 %.`);
- if(hcPct>60)warns.push(`Los hidratos quedan en ${fmt(hcPct,1)} %, por encima del 60 %.`);
+ if(hcPct<45&&!depInfo&&dPat!=='bajo')warns.push(`Los hidratos quedan en ${fmt(hcPct,1)} %, por debajo del 45 %.`);
+ if(hcPct>60&&!depInfo)warns.push(`Los hidratos quedan en ${fmt(hcPct,1)} %, por encima del 60 %.`);
  const cin=num('cintura'),cad=num('cadera'),icc=cin/cad;
+ const ict=cin>0?cin/T:NaN,easo=!(ict>0)?'':imc>=30?'obesidad (IMC 30 o más)':imc>=25&&ict>=0.5?'grasa de riesgo alto: IMC 25 o más y grasa abdominal':ict>=0.5?'grasa abdominal aumentada':'sin exceso de grasa abdominal';
+ if(imc>=25&&imc<30&&ict>=0.5)warns.push(`Índice cintura/talla ${fmt(ict,2)} con IMC ${fmt(imc,1)}: según la EASO (2024) es una acumulación de grasa de riesgo alto, aunque el IMC no llegue a obesidad.`);
+ const crib=cribado(E,Pact,Tm,ph);if(crib.glim.dx&&!['desnutricion','onco'].includes(p.id))warns.push(`Cumple los criterios GLIM: ${crib.glim.dx.toLowerCase()}. Valora la pauta de desnutrición (hipercalórica e hiperproteica).`);else if(crib.must>=2&&!crib.glim.dx)warns.push('Cribado MUST con riesgo alto: completa los criterios GLIM para confirmar o descartar la desnutrición.');
  const pl=['pTri','pBic','pSub','pSup'].map(num),sum=pl.reduce((a,b)=>a+b,0);let mg=NaN,dc=NaN;
  if(pl.every(x=>x>0)){const DW=s==='M'?[[0,1.1549,.0678],[20,1.1599,.0717],[30,1.1423,.0632],[40,1.1333,.0612],[50,1.1339,.0645]]:[[0,1.1620,.0630],[20,1.1631,.0632],[30,1.1422,.0544],[40,1.1620,.0700],[50,1.1715,.0779]];let k=DW[0];for(const x of DW)if(E>=x[0])k=x;dc=k[1]-k[2]*Math.log10(sum);mg=495/dc-450}
  let liq=kcal,liqTxt='aprox. 1 ml por kcal';
@@ -764,7 +816,7 @@ function calc(){
  if(!(kcal>=(refeed?300:800)&&kcal<=6000))errs.push('Las kcal salen fuera de lo razonable. Revisa los datos.');
  if(est&&o==='perder')errs.push('En embarazo y lactancia no se pautan dietas para perder peso.');
  if(pObj>0&&imcObj<17&&o==='perder')errs.push(`El peso objetivo deja un IMC de ${fmt(imcObj,1)}: por debajo de 17 no se genera una dieta para perder peso.`);
- return {s,E,P:P0,Pact,pw,hipoP:protLow,old:E>=65,refeed,T,imc,pi,ajust,pc,pcN,mode,pObj,imcObj,o,geb,gebTxt,gebAct,fa,FAv,fag,estK,aj,getBase,kcal,man:man>0,macro,warns,p,fl,al,ph,icc,cin,cad,sum,dc,mg,liq,liqTxt,dis,viaObj,viaDef,weeks,met,exD,exK,ext,exMin,errs,sec,iddsi:$('iddsi').value,kcalObj,prog};
+ return {s,E,P:P0,Pact,pw,hipoP:protLow,old:E>=65,refeed,T,imc,pi,ajust,pc,pcN,mode,pObj,imcObj,o,geb,gebTxt,gebAct,fa,FAv,fag,estK,aj,getBase,kcal,man:man>0,macro,warns,p,fl,al,ph,icc,cin,cad,sum,dc,mg,liq,liqTxt,dis,viaObj,viaDef,weeks,met,exD,exK,ext,exMin,errs,sec,iddsi:$('iddsi').value,kcalObj,prog,ict,easo,crib,depInfo,dPat,renalG,kdoqiLow,efsa};
 }
 
 /* ---------- Cambio progresivo por fases ---------- */
@@ -794,7 +846,7 @@ function progHtml(c){const g=c.prog;if(!$('progOn').checked)return '<p class="hi
 
 /* ---------- Intercambios ---------- */
 const half=x=>Math.max(0,Math.round(x*2)/2);
-function exchanges(c){const {hc,p,g}=c.macro,fl=c.fl,n={lac:fl.bajaP?1:2,ver:2,fru:fl.bajaK?2:3};if(c.kcal>2600){if(!fl.bajaP)n.lac+=1;if(!fl.bajaK)n.fru+=1}if(c.kcal>2900)n.ver+=1;if(c.hipoP)n.lac=1;
+function exchanges(c){const {hc,p,g}=c.macro,fl=c.fl,n={lac:fl.bajaP?1:2,ver:2,fru:fl.bajaK?2:3};if(c.kcal>2600){if(!fl.bajaP)n.lac+=1;if(!fl.bajaK)n.fru+=1}if(c.kcal>2900)n.ver+=1;if(c.hipoP)n.lac=1;if(c.kcal<1200)n.fru=Math.min(n.fru,2);
  if(c.p.id==='diabetes')n.fru=2;if(c.estK>0)n.lac=3;
  n.far=half((hc.g-10*(n.lac+n.ver+n.fru))/10);n.pro=half((p.g-n.lac*7-n.ver*2-n.far*(c.hipoP?0.1:1.5))/10);n.gra=half((g.g-n.lac*3-n.pro*5)/10);
  const tot={hc:0,p:0,g:0};GR.forEach(x=>{tot.hc+=n[x.id]*x.hc;tot.p+=n[x.id]*x.p;tot.g+=n[x.id]*x.g});return {n,tot}}
@@ -945,6 +997,8 @@ function portionEditor(day=0){if(!last)return;const box=$('portionEditor');box.h
  lines.forEach((r,i)=>{$('editFood'+i).onchange=e=>{const nx=Object.values(P).flat().find(x=>x.t===e.target.value&&(x.m||'g')===(r.ing[2].m||'g'));if(nx)$('editQty'+i).value=Math.round(r.ing[3]*nx.g*10)/10}});$('editDay').onchange=e=>portionEditor(+e.target.value);$('closePortion').onclick=()=>box.hidden=true;$('clearPortion').onclick=()=>{portionEdits={};render();portionEditor(day);autoSave()};$('applyPortion').onclick=()=>{const changes={};for(let i=0;i<lines.length;i++){const value=Number($('editQty'+i).value);if(!Number.isFinite(value)||value<1||value>2000){$('editMsg').textContent='Las cantidades deben estar entre 1 y 2000.';return}const food=$('editFood'+i).value;const r=lines[i];if(food!==r.ing[2].t||Math.abs(value-qty(r.ing[2],r.ing[3]))>.001)changes[r.key]={food,qty:value};}Object.assign(portionEdits,changes);render();portionEditor(day);autoSave()};}
 
 function reviewItems(c,week){const r=[];
+ if(c.crib&&c.crib.glim.dx)r.push(`Diagnóstico GLIM: ${c.crib.glim.dx}. Comprueba que la pauta y las kcal son las de un plan de recuperación.`);
+ if(c.kdoqiLow)r.push('Dieta hipoproteica (KDOQI 2020): comprueba que al menos la mitad de la proteína es de alto valor biológico y que hay seguimiento con analíticas.');
  if(c.imc<16||(c.ph>0&&(c.ph-c.P)/c.ph>.15))r.push('Riesgo de realimentación: necesita valoración clínica antes de empezar el plan.');
  if(c.p.id!=='sano'||c.sec.length||$('estado').value)r.push('Patología o estado fisiológico: adapta la pauta al caso concreto (analíticas, medicación).');
  if(Object.values(c.al).some(Boolean)||$('alergOtras').value.trim())r.push('Alergias: el menú quita los alimentos marcados, pero revisa etiquetas, trazas y contaminación cruzada.');
@@ -1039,7 +1093,7 @@ function menuCheck(c,week){const bad=[],notes=[];const rows=week.map(d=>({d,t:da
  if(c.hipoP&&A.p>AT.p*1.1)bad.push(`Proteínas ${fmt(A.p)} g/día frente a ${fmt(AT.p)} g: la dieta hipoproteica no se cumple`);
  if(!c.fl.bajaFibra&&!c.fl.bajaK&&!c.fl.textura&&A.fibra<25)notes.push(`Fibra media ${fmt(A.fibra)} g/día: se recomiendan 25 g o más.`);
  if(A.fibra>50)notes.push(`Fibra media ${fmt(A.fibra)} g/día: es mucha. Auméntala poco a poco y con suficiente agua, o cambia parte del pan integral por blanco.`);
- if(c.fl.hiposodica&&A.sodio>2000)notes.push(`Sodio de los alimentos ${fmt(A.sodio)} mg/día: supera los 2000 mg (5 g de sal) de una dieta hiposódica.`);else if(!c.fl.hiposodica&&A.sodio>2400)notes.push(`Sodio de los alimentos ${fmt(A.sodio)} mg/día: más de 6 g de sal sin contar la que se añade.`);
+ if(c.fl.hiposodica&&A.sodio>2000)notes.push(`Sodio de los alimentos ${fmt(A.sodio)} mg/día: supera los 2000 mg (5 g de sal) de una dieta hiposódica.`);else if(!c.fl.hiposodica&&A.sodio>2000)notes.push(`Sodio de los alimentos ${fmt(A.sodio)} mg/día: supera los 2000 mg (5 g de sal) que la EFSA considera seguros y adecuados, sin contar la sal que se añade.`);
  if(c.fl.bajaK&&A.potasio>2500)notes.push(`Potasio ${fmt(A.potasio)} mg/día (estimando que el remojo y la doble cocción quitan la mitad): ajústalo a la analítica.`);
  if(c.fl.bajaP&&A.fosforo>1000)notes.push(`Fósforo ${fmt(A.fosforo)} mg/día: en dietas bajas en fósforo se suele limitar a 800–1000 mg.`);
  if(!c.fl.bajaP&&A.calcio<800)notes.push(`Calcio ${fmt(A.calcio)} mg/día: por debajo de lo recomendado (≈ 1000 mg).`);
@@ -1198,7 +1252,7 @@ function render(){
   <div class="labRow"><span>GEB (${esc(c.pcN)})</span><b>${fmt(c.geb)} kcal</b></div>
  </div>
   ${c.errs.map(w=>`<div class="warnS err">${esc(w)}</div>`).join('')}${c.warns.map(w=>`<div class="warnS">${esc(w)}</div>`).join('')}`;
- $('iddsiBox').hidden=!c.fl.textura;$('pesoPreL').hidden=!['e1','e2','e3'].includes($('estado').value);
+ $('iddsiBox').hidden=!c.fl.textura;$('pesoPreL').hidden=!['e1','e2','e3'].includes($('estado').value);$('embGuiaL').hidden=!$('estado').value;$('mnaBox').hidden=!(c.E>=65);$('cribRes').innerHTML=cribHtml(c);
 
  // objetivo
  const range=[18.5*(c.T/100)**2,24.9*(c.T/100)**2];
@@ -1211,6 +1265,10 @@ function render(){
  const ppi=c.P/c.pi*100,ppiCls=ppi<70?'desnutrición grave':ppi<80?'desnutrición moderada':ppi<90?'desnutrición leve':ppi<=120?'normal':'exceso de peso';
  let extra='';if(c.ph>0){const pp=(c.ph-c.P)/c.ph*100;extra+=`<tr><td>% pérdida de peso</td><td class="n">${fmt(pp,1)} %</td><td>(habitual − actual) / habitual × 100</td></tr>`}
  if(c.icc>0){const lim=c.s==='M'?0.85:1;extra+=`<tr><td>Índice cintura/cadera</td><td class="n">${fmt(c.icc,2)}</td><td>${c.icc>lim?'<span class="bad">riesgo cardiovascular</span>':'sin riesgo cardiovascular'} (límite ${c.s==='M'?'0,85':'1'})</td></tr>`}
+ if(c.ict>0)extra+=`<tr><td>Índice cintura/talla</td><td class="n">${fmt(c.ict,2)}</td><td>${c.ict>=0.5?'<span class="bad">'+esc(c.easo)+'</span>':esc(c.easo)} (límite 0,5; EASO 2024)</td></tr>`;
+ extra+=`<tr><td>Cribado MUST</td><td class="n">${c.crib.must}</td><td>${c.crib.must>=2?'<span class="bad">riesgo alto</span>':c.crib.mustR}${c.crib.perd>0&&!c.crib.pt?' (falta saber en cuánto tiempo perdió peso)':''}</td></tr>`;
+ if(c.crib.mna!=null&&!c.crib.mnaFalta)extra+=`<tr><td>MNA-SF</td><td class="n">${c.crib.mna}/14</td><td>${c.crib.mna<12?'<span class="bad">'+c.crib.mnaR+'</span>':c.crib.mnaR}</td></tr>`;
+ if(c.crib.glim.dx)extra+=`<tr><td>Diagnóstico GLIM</td><td class="n">estadio ${c.crib.glim.ph}</td><td><span class="bad">${esc(c.crib.glim.dx)}</span> (${esc(c.crib.glim.why.join(', '))})</td></tr>`;
  if(isFinite(c.mg)){const cl=c.s==='M'?(c.mg<23?'bajo':c.mg<=33?'normal':c.mg<=38?'alto':'muy alto'):(c.mg<12?'bajo':c.mg<=20?'normal':c.mg<=25?'alto':'muy alto');extra+=`<tr><td>% masa grasa</td><td class="n">${fmt(c.mg,1)} %</td><td>DC ${fmt(c.dc,4)} (Σ ${fmt(c.sum,1)} mm) → Siri: ${cl}</td></tr><tr><td>% masa magra</td><td class="n">${fmt(100-c.mg,1)} %</td><td>100 − %MG</td></tr>`}
  const d={hc:ex.tot.hc-m.hc.g,p:ex.tot.p-m.p.g,g:ex.tot.g-m.g.g};
  $('res').innerHTML=`
@@ -1424,17 +1482,17 @@ $('bVisit').onclick=()=>{const f=$('vFecha').value,p=num('vPeso')||num('peso');i
  $('peso').value=String(p);setFlagsFromPat();['vPeso','vCin','vGrasa','vAdh','vNotas'].forEach(k=>$(k).value='');render();renderProg();autoSave();offerUndo((editing?'Revisión corregida.':'Revisión añadida: peso actualizado y dieta recalculada.')+(newMenu?' El plan nuevo ya tiene platos distintos al anterior.':''),prev)};
 
 /* ---------- Pacientes: cada dietista ve solo los suyos ---------- */
-const FIELDS=['pesoPre','ayunoDias','realiRiesgo','ingHab','progPct','progFase','nombre','sexo','edad','peso','talla','pesoHab','estado','inicio','cintura','cadera','pTri','pBic','pSub','pSup','pesoObj','metodo','ritmo','kcalMan','formula','pesoMode','fag','tomas','pMode','pVal','gPct','pat','alergOtras','dislikeOtros','exTipo','exOtro','exMet','exMin','iddsi','iddsiL'];
+const FIELDS=['embGuia','depPerfil','perdT','mustAg','mnaA','mnaB','mnaC','mnaD','mnaE','glimMus','glimIng','glimInf','pesoPre','ayunoDias','realiRiesgo','ingHab','progPct','progFase','nombre','sexo','edad','peso','talla','pesoHab','estado','inicio','cintura','cadera','pTri','pBic','pSub','pSup','pesoObj','metodo','ritmo','kcalMan','formula','pesoMode','fag','tomas','pMode','pVal','gPct','pat','alergOtras','dislikeOtros','exTipo','exOtro','exMet','exMin','iddsi','iddsiL'];
 let col=null,rows=[],curId=null,curVersion=null;
 const downloadBlob=(blob,file)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 const msg=t=>{$('saveMsg').textContent=t};
 function snapshot(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);o.fa=$('fa').value;o.obj=obj();FLAGS.forEach(f=>o['fl_'+f.id]=$('fl_'+f.id).checked);ALERG.forEach(([id])=>o['al_'+id]=$('al_'+id).checked);
  o.progOn=$('progOn').checked;o.manualFlags=[...manualFlags];o.exD=[0,1,2,3,4,5,6].filter(i=>$('ex_'+i).checked);o.pat2=PAT.filter(p=>$('p2_'+p.id)?.checked).map(p=>p.id);o.visitas=visits;o.planes=planes;o.swaps=swaps;o.portionEdits=portionEdits;
- o.dislikes=[...document.querySelectorAll('#dislikeBox input:checked')].map(e=>e.dataset.t);o.fg=$('fg')?.value??null;o.diu=$('diu')?.value??null;o.seed=seed;o.iaFijos=iaFijos;o.iaLibres=iaLibres;o.iaTexto=$('iaTexto').value.slice(0,2000);o.saved=new Date().toLocaleString('es-ES');return o}
+ o.dislikes=[...document.querySelectorAll('#dislikeBox input:checked')].map(e=>e.dataset.t);o.fg=$('fg')?.value??null;o.diu=$('diu')?.value??null;o.renalGuia=$('renalGuia')?.value??null;o.diabPatron=$('diabPatron')?.value??null;o.seed=seed;o.iaFijos=iaFijos;o.iaLibres=iaLibres;o.iaTexto=$('iaTexto').value.slice(0,2000);o.saved=new Date().toLocaleString('es-ES');return o}
 const setSel=(id,v)=>{const e=$(id);if(e&&[...e.options].some(x=>x.value===String(v)))e.value=String(v)};
 function load(o){resetForm(true);FIELDS.forEach(k=>{const e=$(k);if(o[k]==null||!e)return;if(e.tagName==='SELECT')setSel(k,o[k]);else e.value=String(o[k]).slice(0,300)});fillFA();setSel('fa',o.fa||'lig');$(o.obj==='perder'?'objPerder':o.obj==='ganar'?'objGanar':'objMant').checked=true;$('progOn').checked=o.progOn!==false;
  (Array.isArray(o.pat2)?o.pat2:[]).forEach(id=>{const e=$('p2_'+id);if(e)e.checked=true});
- state.fg=o.fg;state.diu=o.diu;patExtra();FLAGS.forEach(f=>{if(Array.isArray(o.manualFlags)?o.manualFlags.includes(f.id):!!o['fl_'+f.id])manualFlags.add(f.id)});setFlagsFromPat();ALERG.forEach(([id])=>$('al_'+id).checked=!!o['al_'+id]);
+ state.fg=o.fg;state.diu=o.diu;state.renalGuia=o.renalGuia;state.diabPatron=o.diabPatron;patExtra();FLAGS.forEach(f=>{if(Array.isArray(o.manualFlags)?o.manualFlags.includes(f.id):!!o['fl_'+f.id])manualFlags.add(f.id)});setFlagsFromPat();ALERG.forEach(([id])=>$('al_'+id).checked=!!o['al_'+id]);
  [0,1,2,3,4,5,6].forEach(i=>$('ex_'+i).checked=Array.isArray(o.exD)&&o.exD.includes(i));visits=Array.isArray(o.visitas)?o.visitas.slice():[];planes=Array.isArray(o.planes)?o.planes.slice():[];swaps={...(o.swaps||{})};portionEdits=cleanPortions(o.portionEdits);
  document.querySelectorAll('#dislikeBox input').forEach(e=>e.checked=Array.isArray(o.dislikes)&&o.dislikes.includes(e.dataset.t));seed=o.seed||0;iaFijos=cleanFijos(o.iaFijos);iaLibres=cleanLibres(o.iaLibres);iaPrev=null;$('iaTexto').value=typeof o.iaTexto==='string'?o.iaTexto.slice(0,2000):'';$('iaMsg').textContent='';$('bIAundo').hidden=true;renderIaRules();last=null;goto(4,1);renderProg()}
 function results(){const q=norm($('pSearch').value),box=$('pRes');
@@ -1450,7 +1508,7 @@ function resetForm(keepView){formEpoch++;iaFijos=[];iaLibres=[];iaPrev=null;if($
  FIELDS.forEach(k=>{const e=$(k);if(!e)return;if(e.tagName==='SELECT')e.selectedIndex=0;else e.value=''});
  const d=new Date();$('inicio').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  $('sexo').value='M';fillFA();$('fa').value='lig';$('ritmo').value='500';$('tomas').value='5';$('exTipo').value='gym';$('exMin').value='60';$('iddsi').value='4';$('iddsiL').value='0';
- $('objMant').checked=true;$('progOn').checked=true;state.fg=null;state.diu=null;setFlagsFromPat();patExtra();
+ $('objMant').checked=true;$('progOn').checked=true;state.fg=null;state.diu=null;state.renalGuia=null;state.diabPatron=null;setFlagsFromPat();patExtra();
  document.querySelectorAll('#alerg input,#dislikeBox input,#exDays input,#pat2 input').forEach(e=>e.checked=false);
  setFlagsFromPat();['vPeso','vCin','vGrasa','vAdh','vNotas'].forEach(k=>$(k).value='');last=null;if(!keepView){render();renderProg()}}
 $('bNew').addEventListener('click',()=>{resetForm();goto(0,-1);$('nombre').focus();msg('Ficha nueva.')});
@@ -1491,7 +1549,7 @@ function cleanPatient(d){
  const nombre=str(d.nombre,120);if(!nombre||!nombre.trim())return null;
  const o={nombre};
  FIELDS.forEach(k=>{if(k!=='nombre'&&d[k]!=null){const v=str(d[k]);if(v!=null)o[k]=v}});
- ['fa','obj','fg','diu','saved','creado','modificado'].forEach(k=>{if(d[k]!=null){const v=str(d[k],60);if(v!=null)o[k]=v}});
+ ['fa','obj','fg','diu','renalGuia','diabPatron','saved','creado','modificado'].forEach(k=>{if(d[k]!=null){const v=str(d[k],60);if(v!=null)o[k]=v}});
  Object.keys(d).forEach(k=>{if(/^(fl|al)_[A-Za-z]{2,20}$/.test(k))o[k]=d[k]===true});
  o.exD=Array.isArray(d.exD)?[...new Set(d.exD.filter(x=>Number.isInteger(x)&&x>=0&&x<=6))]:[];
  if(Array.isArray(d.manualFlags))o.manualFlags=d.manualFlags.filter(x=>FLAGS.some(f=>f.id===x));
