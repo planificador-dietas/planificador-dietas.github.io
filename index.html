@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-nOjkf3FiO6y2MAkRNcroR0+8SmEnmvdrOH0gkSlbX8w=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-vkVVIKoNzTqO3/WIJnJm1CKyvjjg1WJbwjx+YDFwpxM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -583,42 +583,42 @@ const P={
 (()=>{const add=(t,f)=>Object.values(P).flat().filter(o=>o.t===t).forEach(o=>{o.f=[...new Set([...(o.f||[]),f])]});['patata','lentejas','garbanzos','alubias blancas'].forEach(t=>add(t,'k2'));['tomate natural triturado','tomate en rodajas','naranja','calabacín, berenjena, pimiento y tomate'].forEach(t=>add(t,'k'))})();
 /* ---------- Composición de alimentos ----------
    Valores medios orientativos por 100 g (o 100 ml), en crudo y porción comestible,
-   redondeados a partir de tablas de composición (BEDCA y USDA FoodData Central).
+   Fuente: AESAN/BEDCA Base de Datos Española de Composición de Alimentos v1.0 (valores oficiales, consultados en diciembre de 2026). Mezclas de verduras: media de sus ingredientes. Sin dato en BEDCA (productos sin gluten, sin lactosa, aproteicos, cuscús integral, yogures, bebida de arroz, tortitas de arroz) o con dato dudoso (sodio de las lentejas, potasio de la sardina): valores medios orientativos de USDA FoodData Central.
    Orden: HC disponibles, proteínas, grasas (g) · fibra (g) · sodio, potasio, fósforo, calcio (mg) · hierro (mg).
    Un catálogo importado por la profesional tiene prioridad sobre esta tabla. */
 const COMP_KEYS=['hc','p','g','fibra','sodio','potasio','fosforo','calcio','hierro'];
 const COMP_RAW={
- 'pan integral':[41,9.7,3.4,7,500,250,200,70,2.5],'pan blanco':[51,8.5,1.6,3.5,540,120,100,30,1.5],'pan sin sal':[51,8.5,1.6,3.5,10,120,100,30,1.5],
+ 'pan integral':[44,10.9,3,6,530,222,191,99,3.8],'pan blanco':[47,8.3,1.6,3.5,650,120,90,56,1.6],'pan sin sal':[53.9,8,1.1,3.5,2,100,90,20,1.7],
  'pan sin gluten':[48,3,6,5,450,100,80,20,1],'tortitas de arroz':[79,8,3,4,60,290,330,10,1.5],'pan aproteico':[60,0.5,6,3,20,20,15,20,0.5],
- 'copos de avena':[60,13,7,10,5,380,450,50,4.5],'copos de avena sin gluten':[60,13,7,10,5,380,450,50,4.5],
- 'arroz integral':[74,7.5,2.7,3.5,5,230,300,20,1.5],'arroz':[78,7,0.6,1,5,100,110,10,0.8],
- 'pasta integral':[62,13,2.5,8,5,300,260,40,3.5],'pasta':[71,12,1.5,3,5,200,180,20,1.5],'pasta sin gluten':[78,6,1.5,2,5,150,120,10,1],'pasta aproteica':[85,0.5,0.5,1,10,20,15,15,0.3],'arroz aproteico':[87,0.4,0.5,1,10,15,15,10,0.2],
- 'patata':[16,2,0.1,1.5,5,420,50,8,0.5],'lentejas':[50,23,1.5,11,5,680,380,40,7],'garbanzos':[50,20,5.5,15,25,800,360,100,6],'alubias blancas':[45,21,1.5,20,15,1300,400,130,6],
- 'quinoa':[64,14,6,7,5,560,450,50,4.5],'cuscús integral':[70,12,1.5,5,10,200,200,25,2],'cuscús':[72,12.8,0.6,2.5,10,170,170,25,1.1],
- 'merluza':[0,16,1.8,0,100,290,200,30,0.4],'bacalao fresco':[0,17.7,0.7,0,80,400,200,20,0.4],'lenguado':[0,16.5,1.5,0,100,300,200,30,0.6],'rape':[0,15,1.5,0,20,300,200,10,0.4],
- 'salmón':[0,20,13,0,50,360,250,10,0.4],'caballa':[0,18.7,13.9,0,90,310,220,12,1.2],'sardinas':[0,20,10,0,100,400,300,80,2.4],'boquerones':[0,20,4.8,0,100,280,250,150,3],
- 'pechuga de pollo':[0,22.5,1.5,0,70,350,220,10,0.5],'pechuga de pavo':[0,24,1,0,50,330,200,10,0.7],'conejo':[0,21,5,0,45,360,220,15,1.5],
- 'lomo de cerdo magro':[0,21,6,0,60,360,220,10,0.9],'ternera magra':[0,21,4,0,60,340,200,10,2.2],
- 'huevo':[0.5,12.5,10,0,140,130,200,55,1.8],'huevo duro':[0.5,12.5,10,0,140,130,200,55,1.8],'tofu firme':[2,13,7.5,1,10,150,180,350,2.5],
- 'queso fresco':[3,12,11,0,300,100,220,190,0.2],'jamón serrano':[0,30,12,0,2100,300,200,10,2],'jamón cocido':[1.5,18,3,0,1000,280,220,10,0.8],
- 'pechuga de pavo en lonchas':[2,18,2,0,900,300,220,10,0.5],'atún al natural':[0,24,1,0,320,250,220,15,1.3],
- 'zanahoria, pimiento y cebolla':[6.5,1,0.2,2.3,40,250,30,25,0.4],'espinacas':[1.4,2.9,0.4,2.2,80,560,50,100,2.7],'acelgas':[2.5,1.8,0.2,1.6,210,380,45,50,1.8],
- 'judía verde':[4.5,1.8,0.2,2.7,5,210,38,37,1],'judía verde, zanahoria y puerro':[5.5,1.5,0.2,2.6,20,240,35,35,0.9],
- 'calabacín y puerro':[3.5,1.4,0.2,1.5,10,230,35,25,0.6],'calabaza y zanahoria':[6,1,0.2,2,40,300,35,25,0.5],'pimiento rojo y verde':[5,1,0.3,1.8,3,190,25,9,0.4],
- 'lechuga, tomate y pepino':[2.5,1,0.2,1.2,7,220,25,18,0.4],'tomate en rodajas':[3.5,0.9,0.2,1.2,5,240,24,10,0.3],'tomate, pimiento y cebolleta picados':[4.5,1,0.2,1.5,5,220,27,15,0.4],
- 'tomate natural triturado':[3.5,1,0.2,1.2,10,240,25,10,0.4],'calabacín, berenjena, pimiento y tomate':[3.5,1.1,0.2,1.8,5,230,28,14,0.4],
- 'calabacín, berenjena, pimiento y cebolla':[4,1.1,0.2,1.9,4,220,28,16,0.4],'calabacín, pimiento y cebolla':[4.2,1.1,0.2,1.6,4,220,30,18,0.4],
- 'brócoli':[3,3,0.4,2.6,30,320,66,47,0.7],'coliflor':[3,2,0.3,2,30,300,44,22,0.4],'zanahoria, puerro y apio':[5,1.2,0.2,2.2,60,280,30,35,0.6],
- 'zanahoria, puerro y calabacín':[5,1.2,0.2,2,35,270,32,30,0.6],'pimiento, judía verde y alcachofa':[5,2,0.2,3.5,30,280,50,30,0.8],
- 'pimiento, judía verde y guisantes':[7,2.5,0.3,3,5,230,50,28,0.9],'champiñones':[1,3,0.3,1.5,5,320,90,3,0.5],'calabacín':[2.5,1.2,0.3,1,8,260,38,16,0.4],
- 'manzana':[11.5,0.3,0.2,2.2,1,110,11,6,0.1],'naranja':[9,0.9,0.1,2,1,180,14,40,0.1],'pera':[11,0.4,0.1,3,1,120,12,9,0.2],'mandarinas':[10.5,0.8,0.3,1.8,2,165,20,37,0.2],
- 'fresas':[6,0.7,0.3,2,1,150,24,16,0.4],'kiwi':[10.5,1.1,0.5,3,3,310,34,34,0.3],'piña':[11.5,0.5,0.1,1.4,1,110,8,13,0.3],'plátano':[20,1.1,0.3,2.5,1,360,22,5,0.3],
- 'melocotón':[9,0.9,0.2,1.5,1,190,20,6,0.3],'sandía':[7.5,0.6,0.2,0.4,1,110,11,7,0.2],'melón':[7.5,0.8,0.2,0.9,15,270,15,9,0.2],'uvas':[16,0.7,0.2,0.9,2,190,20,10,0.3],
- 'leche semidesnatada':[4.7,3.3,1.6,0,45,160,95,120,0],'leche sin lactosa':[4.7,3.3,1.6,0,45,160,95,120,0],
- 'bebida de soja enriquecida en calcio':[2,3.3,1.8,0.5,40,120,50,120,0.4],'bebida de arroz enriquecida en calcio':[10,0.1,1,0,40,30,10,120,0.1],
+ 'copos de avena':[66.3,16.9,6.9,10.6,2,429,523,54,4.7],'copos de avena sin gluten':[66.3,16.9,6.9,10.6,2,429,523,54,4.7],
+ 'arroz integral':[81.3,7.5,2.6,3,6,223,303,21,1.7],'arroz':[86,7,0.9,0.2,6,110,100,10,0.5],
+ 'pasta integral':[66.2,13.4,2.5,11.5,8,215,258,40,3.6],'pasta':[70.9,12.5,1.4,5,5,236,167,24,1.8],'pasta sin gluten':[78,6,1.5,2,5,150,120,10,1],'pasta aproteica':[85,0.5,0.5,1,10,20,15,15,0.3],'arroz aproteico':[87,0.4,0.5,1,10,15,15,10,0.2],
+ 'patata':[15.2,2.2,0.2,1.7,15,525,46,11,0.7],'lentejas':[48.7,24.8,1.2,9.7,5,463,256,57,6.9],'garbanzos':[49.2,19.3,6.3,15,30,1000,310,143,6.8],'alubias blancas':[41.6,22.2,1.3,19.7,14,1718,470,139,5.2],
+ 'quinoa':[49.2,13.8,5.6,7.9,61,780,230,79,7.8],'cuscús integral':[70,12,1.5,5,10,200,200,25,2],'cuscús':[70.4,12.6,1.2,4,3,193,143,20,1.1],
+ 'merluza':[0,11.9,1.8,0,101,294,142,33,1.1],'bacalao fresco':[0,18.2,1,0,68,340,180,13,0.1],'lenguado':[0,16.5,1.3,0,100,230,260,30,0.7],'rape':[0,15.9,0.6,0,41,284,330,8,0.3],
+ 'salmón':[0,18.4,12,0,98,310,250,27,0.7],'caballa':[0,18.7,11.9,0,84,386,244,12,1.2],'sardinas':[0,18.1,7.5,0,100,400,475,43,1.1],'boquerones':[0,17.6,6.3,0,116,331,182,30,1],
+ 'pechuga de pollo':[0,23.1,1.2,0,65,255,196,23,1.5],'pechuga de pavo':[0,24.1,1,0,46,333,210,8,1],'conejo':[0,20.7,5.3,0,67,360,220,22,1],
+ 'lomo de cerdo magro':[0,24.9,2.5,0,41,490,176,14,0.9],'ternera magra':[0,20.2,3.1,0,92,328,210,13,1.7],
+ 'huevo':[0.5,12.5,11.1,0,140,130,200,57,1.9],'huevo duro':[0.3,12.5,10.5,0,133,126,186,53,1.8],'tofu firme':[3.3,11.5,6.6,0.3,7,180,190,200,1.7],
+ 'queso fresco':[2.5,12.4,15.4,0,272,121,170,338,0.5],'jamón serrano':[0.2,28.8,22.6,0,2130,250,167,9,1.7],'jamón cocido':[0.4,21,3,0,970,270,239,10,2.1],
+ 'pechuga de pavo en lonchas':[3.6,19.3,0.8,0,1180,262,276,15,1.1],'atún al natural':[0,23.5,0.6,0,320,230,170,28,1],
+ 'zanahoria, pimiento y cebolla':[5.6,1.1,0.2,2.1,26,201,21,25,0.3],'espinacas':[1,2.7,0.8,2.9,56,380,43,147,2.3],'acelgas':[2.7,2.1,0.2,1,170,378,43,80,2.3],
+ 'judía verde':[3.7,2.2,0.4,2.8,4,243,38,39,1],'judía verde, zanahoria y puerro':[4.8,1.5,0.3,2.7,29,262,30,37,0.7],
+ 'calabacín y puerro':[2.9,1.7,0.2,1.9,8,243,33,25,0.7],'calabaza y zanahoria':[6.3,1,0.4,2.5,36,295,23,30,0.3],'pimiento rojo y verde':[4.5,1.3,0.6,1.8,6,155,15,9,0.4],
+ 'lechuga, tomate y pepino':[2.3,0.9,0.3,1.1,8,202,24,22,0.6],'tomate en rodajas':[3.5,0.9,0.1,1.1,18,236,22,11,0.5],'tomate, pimiento y cebolleta picados':[4.4,1.1,0.2,1.6,9,184,23,15,0.4],
+ 'tomate natural triturado':[3.5,0.9,0.1,1.1,18,236,22,11,0.5],'calabacín, berenjena, pimiento y tomate':[3.5,1.2,0.3,1.6,8,221,22,12,0.4],
+ 'calabacín, berenjena, pimiento y cebolla':[3.9,1.2,0.2,1.8,4,202,25,16,0.3],'calabacín, pimiento y cebolla':[3.9,1.4,0.2,1.5,4,182,26,18,0.4],
+ 'brócoli':[2.4,3,0.4,3,13,370,67,93,1.4],'coliflor':[2.1,2,0.2,2.3,24,193,35,22,0.5],'zanahoria, puerro y apio':[4.1,1.1,0.2,2.5,64,282,28,42,0.6],
+ 'zanahoria, puerro y calabacín':[4.2,1.4,0.3,2.1,28,257,27,31,0.5],'pimiento, judía verde y alcachofa':[3.5,2.1,0.4,4.7,8,233,34,31,0.8],
+ 'pimiento, judía verde y guisantes':[5.7,3,0.5,3.1,4,198,48,24,1],'champiñones':[4,1.8,0.3,2.5,5,470,115,9,1],'calabacín':[2,1.8,0.2,1,3,230,31,19,0.4],
+ 'manzana':[12,0.3,0,2,2,99,9,6,0.4],'naranja':[8.6,0.8,0,2,3,200,28,36,0.3],'pera':[10.6,0.4,0,2.3,2,130,18,12,0.2],'mandarinas':[9,0.8,0,1.9,2,160,17,36,0.3],
+ 'fresas':[7,0.7,0.5,2.2,2,190,26,25,0.8],'kiwi':[10.6,1.1,0.5,1.9,4,290,35,25,0.4],'piña':[11.5,0.5,0,1.2,2,250,11,12,0.5],'plátano':[20,1.2,0.3,3.4,1,350,28,9,0.6],
+ 'melocotón':[9,0.6,0,1.4,3,260,22,8,0.4],'sandía':[4.5,0.4,0,0.5,4,120,6,7,0.3],'melón':[6,0.6,0,1,14,320,18,14,0.4],'uvas':[16.1,0.6,0,0.9,2,250,22,17,0.4],
+ 'leche semidesnatada':[4.6,3.2,1.6,0,46,166,85,114,0],'leche sin lactosa':[4.7,3.3,1.6,0,45,160,95,120,0],
+ 'bebida de soja enriquecida en calcio':[5.8,3.2,1.8,1.3,3,191,47,100,0.8],'bebida de arroz enriquecida en calcio':[10,0.1,1,0,40,30,10,120,0.1],
  'yogur natural':[4.5,4,3.2,0,50,180,110,140,0.1],'yogur sin lactosa':[4.5,4,3,0,50,180,110,140,0.1],'yogur de soja natural':[2,4,2.2,1,30,150,60,120,0.6],
- 'aceite de oliva virgen extra':[0,0,92,0,0,0,0,0,0.3],'nueces':[7,15,65,6.5,2,440,350,100,2.9],'almendras':[5,21,52,12,1,730,480,260,3.7],
- 'semillas de girasol sin sal':[11,21,51,8.6,9,650,660,78,5],'aguacate':[2,2,15,6.7,7,485,52,12,0.6]
+ 'aceite de oliva virgen extra':[0,0,100,0,0,0,0,0,0.3],'nueces':[3.3,14,63.3,5.2,3,690,304,77,2.3],'almendras':[6.2,19.1,45.2,8.3,10,767,525,248,3.6],
+ 'semillas de girasol sin sal':[20,27,43,2.7,3,710,651,110,6.4],'aguacate':[0.4,1.5,12,6.3,2,400,28,16,0.7]
 };
 
 const POOLNAMES=['avena','arroz','pasta','patata','lentejas','garbanzos','alubias','quinoa','pescBlanco','pescAzul','ave','carne','huevo','tofu','queso','espinacas','judia','pimientos','brocoli','champi','fruta','aguacate','secos'];
@@ -1056,7 +1056,8 @@ const racHC=ml=>Math.round(mealTot(ml).hc/10*2)/2;
 const CAP={panDes:{main:60,des:80,snack:60},avena:{all:80},arroz:{all:120},pasta:{all:120},quinoa:{all:100},cuscus:{all:100},lentejas:{all:100},garbanzos:{all:100},alubias:{all:100},patata:{all:300},
  pescBlanco:{all:200},pescAzul:{all:180},ave:{all:180},carne:{all:180},tofu:{all:150},queso:{main:125,snack:60,des:60},snackPro:{all:80},extraPro:{all:60},aceite:{main:30,des:20,snack:15},secos:{all:30}};
 const mealKind=nm=>nm==='Desayuno'?'des':['Comida','Cena'].includes(nm)?'main':'snack';
-function capOf(o,nm){const p=POOL_OF.get(o),cp=CAP[p];if(!cp||o.u)return Infinity;let v=cp.all??cp[mealKind(nm)]??Infinity;if(p==='snackPro'&&/queso fresco/.test(o.t))v=60;return v}
+function capOf(o,nm){const p=POOL_OF.get(o),cp=CAP[p];if(!cp||o.u)return Infinity;let v=cp.all??cp[mealKind(nm)]??Infinity;if(p==='snackPro'&&/queso fresco/.test(o.t))v=60;if(lowK&&p==='queso')v=Math.min(v,60);return v}
+let lowK=false;
 const FARP=['arroz','pasta','quinoa','cuscus','lentejas','garbanzos','alubias','patata','avena'];
 function lines(d,sel){const L=[];d.meals.forEach(ml=>ml.items.forEach(it=>{if(it.libre)return;it.ing.forEach(ing=>{const o=ing[2];if(o&&sel(o,ml,it))L.push({ing,o,ml,it,cap:capOf(o,ml.nm)})})}));return L}
 const gOf=x=>qty(x.o,x.ing[3]);
@@ -1084,7 +1085,7 @@ function realism(d,c){
 function fitCore(d,c){const T=dayTarget(c,d);
  const FAR=lines(d,o=>GRP.get(o)==='far'&&!o.u),PRO=lines(d,o=>GRP.get(o)==='pro'&&!o.u);let OIL=lines(d,o=>POOL_OF.get(o)==='aceite');
  if(!OIL.length&&okOpt(P.aceite[0],c)){const ml=d.meals.find(m=>m.nm==='Comida')||d.meals[0];if(ml){const o=P.aceite[0],ing=[o.t,'',o,0];ml.items.push({t:'Aceite de oliva (cocinar y aliñar)',ing:[ing],oil:1});OIL=[{ing,o,ml,cap:capOf(o,ml.nm)}]}}
- const mainMin=c.hipoP?40:c.kcal<1700?60:c.kcal<2100?70:80,FL={lentejas:c.kcal<1700?40:50,garbanzos:c.kcal<1700?40:50,alubias:c.kcal<1700?40:50,arroz:40,pasta:40,quinoa:40,cuscus:40,patata:100},floor=x=>GRP.get(x.o)==='pro'?(mealKind(x.ml.nm)==='main'?mainMin:25):(FL[POOL_OF.get(x.o)]||x.o.g*.5);
+ const mainMin=c.hipoP?40:c.kcal<1200?45:c.kcal<1700?60:c.kcal<2100?70:80,FL={lentejas:c.kcal<1200?30:c.kcal<1700?40:50,garbanzos:c.kcal<1200?30:c.kcal<1700?40:50,alubias:c.kcal<1200?30:c.kcal<1700?40:50,arroz:c.kcal<1200?30:40,pasta:c.kcal<1200?30:40,quinoa:c.kcal<1200?30:40,cuscus:c.kcal<1200?30:40,patata:c.kcal<1200?80:100},floor=x=>GRP.get(x.o)==='pro'?(mealKind(x.ml.nm)==='main'?mainMin:c.kcal<1200?20:25):(FL[POOL_OF.get(x.o)]||x.o.g*.5);
  const scale=(L,key,err)=>{const tot=L.reduce((a,x)=>a+compOf(x.o)[key]*gOf(x)/100,0);if(tot<=.5)return;const s=Math.max(.6,Math.min(1.6,1+err/tot));
   L.forEach(x=>{const g=gOf(x);let ng=g*s;if(s>1)ng=Math.min(ng,Math.max(x.cap,g));ng=Math.max(ng,Math.min(g,floor(x)));x.ing[3]=ng/x.o.g})};
  FAR.forEach(x=>{const f=FL[POOL_OF.get(x.o)];if(f&&gOf(x)<f)x.ing[3]=f/x.o.g});
@@ -1110,7 +1111,7 @@ function fitDay(d,c){const T=dayTarget(c,d);
   if(R.g<T.g-5){for(const nm of ['Media mañana','Merienda','Desayuno']){const x=newItem(d,nm,'secos',c,o=>'Frutos secos: '+o.t);if(x){x.ing[3]=1;add=true;break}}}
   if(!ch&&!add)break}
  d.meals.forEach(ml=>ml.items.forEach(it=>it.ing.forEach(i=>{if(i[2])i[1]=amt(i[2],i[3])})))}
-function refineWeek(week,c){week.forEach(d=>{realism(d,c);fitDay(d,c)})}
+function refineWeek(week,c){lowK=c.kcal<1200;week.forEach(d=>{realism(d,c);fitDay(d,c)})}
 function pickFruit(c,rot,ints){let L=P.fruta.filter(o=>okOpt(o,c));if(ints<1.5){const big=L.filter(o=>o.g>=80);if(big.length)L=big}return L.length?L[rot%L.length]:null}
 function spreadInt(total,w){const steps=Math.round(total),ws=w.reduce((a,b)=>a+b,0)||1,raw=w.map(x=>x/ws*steps),base=raw.map(Math.floor);let left=steps-base.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-base[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0&&w[i]>0){base[i]++;left--}});return base}
 function farSpread(total,names,pct){const capM={'Desayuno':4,'Media mañana':3,'Merienda':3,'Recena':2};let over=0;const a=spread(total,pct).map((v,i)=>{const cm=capM[names[i]];if(cm!=null&&v>cm){over+=v-cm;return cm}return v});
@@ -1132,7 +1133,7 @@ function menuCheck(c,week){const bad=[],notes=[];const rows=week.map(d=>({d,t:da
  if(!c.fl.bajaP&&A.calcio<800)notes.push(`Calcio ${fmt(A.calcio)} mg/día: por debajo de lo recomendado (≈ 1000 mg).`);
  if(c.p.id==='ferro'&&A.hierro<18)notes.push(`Hierro ${fmt(A.hierro,1)} mg/día: en anemia ferropénica conviene reforzarlo.`);
  const td=v=>`<td class="n">${fmt(v)}</td>`,tr=(lab,o,cls)=>`<tr class="${cls||''}"><td>${lab}</td>${['kcal','hc','p','g','fibra','sodio','potasio'].map(k=>o[k]==null?'<td class="n">—</td>':td(o[k])).join('')}</tr>`;
- const html=`<div class="blk"><h3>Comprobación nutricional del menú</h3><p class="hint">Calculada con tablas de composición (valores medios orientativos de BEDCA y USDA, alimentos en crudo)${composition.size?' y tu catálogo importado':''}. Criterio: media semanal dentro de ±50 kcal y ±3 puntos en cada macronutriente, y cada día dentro de ±10 % de energía.</p><div class="scroll"><table><thead><tr><th>Día</th><th class="n">kcal</th><th class="n">HC (g)</th><th class="n">Prot. (g)</th><th class="n">Grasas (g)</th><th class="n">Fibra (g)</th><th class="n">Na (mg)</th><th class="n">K (mg)</th></tr></thead><tbody>${rows.map(r=>tr(r.d.name,r.t)).join('')}${tr('<strong>Media</strong>',A,'avg')}${tr('Objetivo',{...AT,fibra:null,sodio:null,potasio:null},'tgt')}</tbody></table></div>
+ const html=`<div class="blk"><h3>Comprobación nutricional del menú</h3><p class="hint">Calculada con tablas de composición (valores oficiales de BEDCA (AESAN) y, cuando faltan, de USDA; alimentos en crudo)${composition.size?' y tu catálogo importado':''}. Criterio: media semanal dentro de ±50 kcal y ±3 puntos en cada macronutriente, y cada día dentro de ±10 % de energía.</p><div class="scroll"><table><thead><tr><th>Día</th><th class="n">kcal</th><th class="n">HC (g)</th><th class="n">Prot. (g)</th><th class="n">Grasas (g)</th><th class="n">Fibra (g)</th><th class="n">Na (mg)</th><th class="n">K (mg)</th></tr></thead><tbody>${rows.map(r=>tr(r.d.name,r.t)).join('')}${tr('<strong>Media</strong>',A,'avg')}${tr('Objetivo',{...AT,fibra:null,sodio:null,potasio:null},'tgt')}</tbody></table></div>
  <p class="hint">Media diaria: HC ${fmt(pc(A,'hc',4),1)} % · proteínas ${fmt(pc(A,'p',4),1)} % (${fmt(A.p/c.pw,2)} g/kg) · grasas ${fmt(pc(A,'g',9),1)} % · fósforo ${fmt(A.fosforo)} mg · calcio ${fmt(A.calcio)} mg · hierro ${fmt(A.hierro,1)} mg.</p>
  ${bad.length?`<div class="alert">Revisa antes de entregar: ${bad.slice(0,6).map(esc).join(' · ')}${bad.length>6?' …':''}</div>`:'<p class="ok">Cumple el criterio de energía y macronutrientes. No sustituye tu revisión clínica.</p>'}${notes.map(n=>`<div class="warnS">${esc(n)}</div>`).join('')}</div>`;
  return {ok:!bad.length,bad,notes,A,AT,html}}
@@ -1380,7 +1381,7 @@ async function makePdf(){
  doc.setFontSize(13);doc.setFont('helvetica','normal');doc.text(pdfTxt(`${name} · ${dateRange()}`),14,34);if(diet)doc.text(pdfTxt(`Dietista: ${diet}`),14,42);const consul=$('consulta').value.trim();if(consul){doc.setFontSize(10);doc.text(pdfTxt(consul),14,49)}if(logoData){try{const ip=doc.getImageProperties(logoData),k=Math.min(44/ip.width,32/ip.height),w=ip.width*k,h=ip.height*k;doc.setFillColor(255,255,255);doc.roundedRect(W-14-w-4,10,w+4,h+4,2,2,'F');doc.addImage(logoData,'JPEG',W-14-w-2,12,w,h)}catch(e){}}
  doc.setTextColor(13,42,48);let y=64;
  const line=(t,b)=>{doc.setFont('helvetica',b?'bold':'normal');const L=doc.splitTextToSize(pdfTxt(t),W-28);if(y+L.length*5>285){doc.addPage();y=18}doc.text(L,14,y);y+=L.length*5+1};
- doc.setFontSize(11);line(`Plan revisado por ${$('dietista').value.trim()} el ${new Date().toLocaleDateString('es-ES')}. Cantidades calculadas por intercambios y ajustadas con tablas de composición (valores medios orientativos).`);line('Este plan es individual. Si tienes una enfermedad, síguelo bajo la prescripción y la supervisión de tu profesional sanitario.');if(isDiab(c))line('Junto a cada comida del menú verás las raciones de hidratos de carbono (1 ración = 10 g).');if(c.prog.on)line(`Fase ${c.prog.fase} de ${c.prog.N} del cambio progresivo: ${fmt(c.kcal)} kcal/día. Iremos ajustando poco a poco hasta ${fmt(c.prog.T)} kcal/día en las próximas revisiones.`);doc.setFontSize(16);line('Tu plan en números',1);doc.setFontSize(11);
+ doc.setFontSize(11);line(`Plan revisado por ${$('dietista').value.trim()} el ${new Date().toLocaleDateString('es-ES')}. Cantidades calculadas por intercambios y ajustadas con la tabla de composición española BEDCA (AESAN).`);line('Este plan es individual. Si tienes una enfermedad, síguelo bajo la prescripción y la supervisión de tu profesional sanitario.');if(isDiab(c))line('Junto a cada comida del menú verás las raciones de hidratos de carbono (1 ración = 10 g).');if(c.prog.on)line(`Fase ${c.prog.fase} de ${c.prog.N} del cambio progresivo: ${fmt(c.kcal)} kcal/día. Iremos ajustando poco a poco hasta ${fmt(c.prog.T)} kcal/día en las próximas revisiones.`);doc.setFontSize(16);line('Tu plan en números',1);doc.setFontSize(11);
  doc.autoTable({startY:y,theme:'grid',headStyles:{fillColor:T},styles:{fontSize:10},margin:{left:14,right:14},
   head:[['Energía','Hidratos','Proteínas','Grasas','Agua']],body:[[`${fmt(c.kcal)} kcal/día`,`${fmt(m.hc.g)} g (${fmt(m.hc.pct)} %)`,`${fmt(m.p.g)} g (${fmt(m.p.pct)} %)`,`${fmt(m.g.g)} g (${fmt(m.g.pct)} %)`,`${fmt(c.liq/1000,1)} L/día`]]});
  y=doc.lastAutoTable.finalY+8;
