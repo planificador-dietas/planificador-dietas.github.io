@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-nsX/k5Mq0Pr9Dk6Zb0q0RZKy+eX7Xuqu5eZbwVYUH4U=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6ovQlO5p0VWZBRItOaGuJpwlRTdiikne1uchTMh4UgA=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -189,6 +189,7 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
    <label>Peso actual (kg) *<input id="peso" type="number" inputmode="decimal" step="any" required></label>
    <label>Talla (cm) *<input id="talla" type="number" inputmode="decimal" step="any" required></label>
    <label>Peso habitual (kg)<input id="pesoHab" type="number" inputmode="decimal" step="any" placeholder="opcional"></label>
+   <label id="pesoPreL" hidden>Peso antes del embarazo (kg)<input id="pesoPre" type="number" inputmode="decimal" step="any"></label>
    <label>Estado fisiológico<select id="estado"><option value="">Ninguno</option><option value="e1">Embarazo 1.er trim.</option><option value="e2">Embarazo 2.º trim.</option><option value="e3">Embarazo 3.er trim.</option><option value="lac">Lactancia</option></select></label>
   </div>
   <label>Actividad física (tabla RDA) *<select id="fa"></select></label>
@@ -196,6 +197,11 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
    <label>Fecha de inicio del plan<input id="inicio" type="date"></label>
    <label>Nombre y apellidos del/de la profesional<input id="dietista" placeholder="Ej.: Laura Martín Pons" autocomplete="name"><span class="hint">Aparece en el plan en PDF que entregas al paciente.</span></label>
   </div>
+  <details class="more"><summary>Riesgo de realimentación (si hay bajo peso o ha perdido peso)</summary><div>
+   <p class="hint">Se valora con los criterios NICE junto con el IMC y el peso habitual. Si hay riesgo, la app empieza con 10–20 kcal/kg.</p>
+   <div class="grid2"><label>Días comiendo casi nada<input id="ayunoDias" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+   <label>Otros factores<select id="realiRiesgo"><option value="">Ninguno</option><option value="lab">Potasio, fósforo o magnesio bajos en la analítica</option><option value="alc">Alcohol, insulina, quimioterapia, antiácidos o diuréticos</option><option value="ambos">Los dos</option></select></label></div>
+  </div></details>
   <details class="more"><summary>Medidas corporales (opcional)</summary><div>
    <p class="hint">Perímetros con cinta métrica flexible, sin apretar la piel, con la persona de pie y relajada.</p>
    <div class="grid2"><label>Cintura (cm)<input id="cintura" type="number" inputmode="decimal" step="any"><span class="hint">Punto medio entre la última costilla y la cresta ilíaca, al final de una espiración normal.</span></label><label>Cadera (cm)<input id="cadera" type="number" inputmode="decimal" step="any"><span class="hint">Por la parte más ancha de los glúteos, con los pies juntos.</span></label></div>
@@ -206,7 +212,7 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
 
  <section class="sheet" data-step="1">
   <h2>¿Qué quiere conseguir?</h2>
-  <p class="lead">El peso ideal sale a la derecha. Pon aquí el peso al que quiere llegar.</p>
+  <p class="lead">El peso saludable sale a la derecha. Pon aquí el peso al que quiere llegar.</p>
   <div class="seg" role="radiogroup" aria-label="Objetivo">
    <label><input type="radio" name="obj" id="objMant" value="mant" checked>Mantener peso</label>
    <label><input type="radio" name="obj" id="objPerder" value="perder">Perder peso</label>
@@ -242,8 +248,8 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
   <div id="exBox"></div>
   <details class="more"><summary>Ajustes avanzados del cálculo</summary><div>
    <div class="grid2">
-    <label>Fórmula del GEB<select id="formula"><option value="hb">Harris-Benedict (clase)</option><option value="fao">FAO/OMS</option></select></label>
-    <label>Peso para el GEB<select id="pesoMode"><option value="auto">Automático</option><option value="actual">Peso actual</option><option value="ideal">Peso ideal (T−100 / T−104)</option><option value="ajustado">Peso ajustado</option><option value="obj">Peso objetivo</option></select></label>
+    <label>Fórmula del GEB<select id="formula"><option value="mifflin">Mifflin-St Jeor (recomendada)</option><option value="hb">Harris-Benedict (la de clase)</option><option value="fao">FAO/OMS</option></select></label>
+    <label>Peso para el GEB<select id="pesoMode"><option value="auto">Automático</option><option value="actual">Peso actual</option><option value="ideal">Peso de referencia (IMC 22)</option><option value="ajustado">Peso ajustado</option><option value="obj">Peso objetivo</option></select></label>
     <label>Factor de agresión<input id="fag" type="number" inputmode="decimal" step="any" placeholder="según patología"></label>
     <label>Tomas al día<select id="tomas"><option value="5">5 tomas</option><option value="6">6 tomas (con recena)</option><option value="4">4 tomas</option><option value="3">3 tomas</option></select></label>
     <label>Proteínas<select id="pMode"><option value="auto">Según patología</option><option value="pct">En %</option><option value="gkg">En g/kg</option></select></label>
@@ -279,7 +285,7 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
    <p class="hint">Escribe con tus palabras cómo come el paciente y qué quieres en su menú. La IA lo convierte en ajustes del menú. Las cantidades las sigue calculando la app con los datos y los intercambios del paciente.</p>
    <label class="aiLbl" for="iaTexto">Indicaciones para el menú</label>
    <textarea id="iaTexto" rows="4" maxlength="2000" placeholder="Ej.: Todos los días desayuna tostadas con jamón y café con leche. El sábado por la noche, comida libre. No le gusta el pescado azul."></textarea>
-   <p class="hint">No escribas el nombre ni datos que identifiquen al paciente.</p>
+   <p class="hint">No escribas el nombre ni datos que identifiquen al paciente. La IA usa la versión gratuita de Google Gemini: para uso profesional con pacientes conviene un plan de pago.</p>
    <div class="tools"><button class="btn" type="button" id="bIA">Aplicar al menú</button><button class="btn s" type="button" id="bIAundo" hidden>Deshacer</button></div>
    <p class="hint aiMsg" id="iaMsg" role="status" aria-live="polite"></p>
    <div id="iaRules"></div>
@@ -487,10 +493,10 @@ const MEALS={3:[['Desayuno',25],['Comida',45],['Cena',30]],4:[['Desayuno',20],['
 
 /* ---------- Ingredientes: g = cantidad para 1 intercambio. a = alérgenos. f = k potasio, na sodio, pf fósforo, pu purinas, fi fibra/integral, dur textura dura, nv no vegetariano, la lactosa. only = solo si se cumple ---------- */
 const P={
- panDes:[{t:'pan integral',g:20,a:['gluten'],f:['fi','na','k','pf']},{t:'pan blanco',g:20,a:['gluten'],f:['na']},{t:'pan sin sal',g:20,a:['gluten'],only:'hiposodica'},{t:'pan sin gluten',g:20,f:['na'],only:'sinGluten'},{t:'tortitas de arroz',g:12,f:['dur']}],
+ panDes:[{t:'pan aproteico',g:16,only:'hipoP',f:['ap']},{t:'pan integral',g:20,a:['gluten'],f:['fi','na','k','pf']},{t:'pan blanco',g:20,a:['gluten'],f:['na']},{t:'pan sin sal',g:20,a:['gluten'],only:'hiposodica'},{t:'pan sin gluten',g:20,f:['na'],only:'sinGluten'},{t:'tortitas de arroz',g:12,f:['dur']}],
  avena:[{t:'copos de avena',g:15,st:'en seco',a:['gluten'],f:['fi','pf']},{t:'copos de avena sin gluten',g:15,st:'en seco',f:['fi','pf'],only:'sinGluten'}],
  arroz:[{t:'arroz integral',g:15,st:'en crudo',ck:3,ckw:'cocido',f:['fi','k','pf']},{t:'arroz',g:15,st:'en crudo',ck:3,ckw:'cocido'}],
- pasta:[{t:'pasta integral',g:15,st:'en crudo',ck:2.5,ckw:'cocida',a:['gluten'],f:['fi','k','pf']},{t:'pasta',g:15,st:'en crudo',ck:2.5,ckw:'cocida',a:['gluten']},{t:'pasta sin gluten',g:15,st:'en crudo',ck:2.5,ckw:'cocida',only:'sinGluten'}],
+ pasta:[{t:'pasta aproteica',g:12,only:'hipoP',f:['ap']},{t:'pasta integral',g:15,st:'en crudo',ck:2.5,ckw:'cocida',a:['gluten'],f:['fi','k','pf']},{t:'pasta',g:15,st:'en crudo',ck:2.5,ckw:'cocida',a:['gluten']},{t:'pasta sin gluten',g:15,st:'en crudo',ck:2.5,ckw:'cocida',only:'sinGluten'}],
  patata:[{t:'patata',g:50,st:'pelada, en crudo'}],
  lentejas:[{t:'lentejas',g:20,st:'en seco',ck:2.5,ckw:'cocidas',f:['k','pf','fi']}],
  garbanzos:[{t:'garbanzos',g:20,st:'en seco',ck:2.3,ckw:'cocidos',f:['k','pf','fi']}],
@@ -528,6 +534,47 @@ const P={
  secos:[{t:'nueces',g:15,a:['frutos'],f:['k','pf','dur']},{t:'almendras',g:15,a:['frutos'],f:['k','pf','dur']},{t:'semillas de girasol sin sal',g:15,f:['k','pf','dur']}],
  aguacate:[{t:'aguacate',g:50,f:['k']}]
 };
+(()=>{const add=(t,f)=>Object.values(P).flat().filter(o=>o.t===t).forEach(o=>{o.f=[...new Set([...(o.f||[]),f])]});['patata','lentejas','garbanzos','alubias blancas'].forEach(t=>add(t,'k2'));['tomate natural triturado','tomate en rodajas','naranja','calabacín, berenjena, pimiento y tomate'].forEach(t=>add(t,'k'))})();
+/* ---------- Composición de alimentos ----------
+   Valores medios orientativos por 100 g (o 100 ml), en crudo y porción comestible,
+   redondeados a partir de tablas de composición (BEDCA y USDA FoodData Central).
+   Orden: HC disponibles, proteínas, grasas (g) · fibra (g) · sodio, potasio, fósforo, calcio (mg) · hierro (mg).
+   Un catálogo importado por la profesional tiene prioridad sobre esta tabla. */
+const COMP_KEYS=['hc','p','g','fibra','sodio','potasio','fosforo','calcio','hierro'];
+const COMP_RAW={
+ 'pan integral':[41,9.7,3.4,7,500,250,200,70,2.5],'pan blanco':[51,8.5,1.6,3.5,540,120,100,30,1.5],'pan sin sal':[51,8.5,1.6,3.5,10,120,100,30,1.5],
+ 'pan sin gluten':[48,3,6,5,450,100,80,20,1],'tortitas de arroz':[79,8,3,4,60,290,330,10,1.5],'pan aproteico':[60,0.5,6,3,20,20,15,20,0.5],
+ 'copos de avena':[60,13,7,10,5,380,450,50,4.5],'copos de avena sin gluten':[60,13,7,10,5,380,450,50,4.5],
+ 'arroz integral':[74,7.5,2.7,3.5,5,230,300,20,1.5],'arroz':[78,7,0.6,1,5,100,110,10,0.8],
+ 'pasta integral':[62,13,2.5,8,5,300,260,40,3.5],'pasta':[71,12,1.5,3,5,200,180,20,1.5],'pasta sin gluten':[78,6,1.5,2,5,150,120,10,1],'pasta aproteica':[85,0.5,0.5,1,10,20,15,15,0.3],
+ 'patata':[16,2,0.1,1.5,5,420,50,8,0.5],'lentejas':[50,23,1.5,11,5,680,380,40,7],'garbanzos':[50,20,5.5,15,25,800,360,100,6],'alubias blancas':[45,21,1.5,20,15,1300,400,130,6],
+ 'quinoa':[64,14,6,7,5,560,450,50,4.5],'cuscús integral':[70,12,1.5,5,10,200,200,25,2],'cuscús':[72,12.8,0.6,2.5,10,170,170,25,1.1],
+ 'merluza':[0,16,1.8,0,100,290,200,30,0.4],'bacalao fresco':[0,17.7,0.7,0,80,400,200,20,0.4],'lenguado':[0,16.5,1.5,0,100,300,200,30,0.6],'rape':[0,15,1.5,0,20,300,200,10,0.4],
+ 'salmón':[0,20,13,0,50,360,250,10,0.4],'caballa':[0,18.7,13.9,0,90,310,220,12,1.2],'sardinas':[0,20,10,0,100,400,300,80,2.4],'boquerones':[0,20,4.8,0,100,280,250,150,3],
+ 'pechuga de pollo':[0,22.5,1.5,0,70,350,220,10,0.5],'pechuga de pavo':[0,24,1,0,50,330,200,10,0.7],'conejo':[0,21,5,0,45,360,220,15,1.5],
+ 'lomo de cerdo magro':[0,21,6,0,60,360,220,10,0.9],'ternera magra':[0,21,4,0,60,340,200,10,2.2],
+ 'huevo':[0.5,12.5,10,0,140,130,200,55,1.8],'huevo duro':[0.5,12.5,10,0,140,130,200,55,1.8],'tofu firme':[2,13,7.5,1,10,150,180,350,2.5],
+ 'queso fresco':[3,12,11,0,300,100,220,190,0.2],'jamón serrano':[0,30,12,0,2100,300,200,10,2],'jamón cocido':[1.5,18,3,0,1000,280,220,10,0.8],
+ 'pechuga de pavo en lonchas':[2,18,2,0,900,300,220,10,0.5],'atún al natural':[0,24,1,0,320,250,220,15,1.3],
+ 'zanahoria, pimiento y cebolla':[6.5,1,0.2,2.3,40,250,30,25,0.4],'espinacas':[1.4,2.9,0.4,2.2,80,560,50,100,2.7],'acelgas':[2.5,1.8,0.2,1.6,210,380,45,50,1.8],
+ 'judía verde':[4.5,1.8,0.2,2.7,5,210,38,37,1],'judía verde, zanahoria y puerro':[5.5,1.5,0.2,2.6,20,240,35,35,0.9],
+ 'calabacín y puerro':[3.5,1.4,0.2,1.5,10,230,35,25,0.6],'calabaza y zanahoria':[6,1,0.2,2,40,300,35,25,0.5],'pimiento rojo y verde':[5,1,0.3,1.8,3,190,25,9,0.4],
+ 'lechuga, tomate y pepino':[2.5,1,0.2,1.2,7,220,25,18,0.4],'tomate en rodajas':[3.5,0.9,0.2,1.2,5,240,24,10,0.3],'tomate, pimiento y cebolleta picados':[4.5,1,0.2,1.5,5,220,27,15,0.4],
+ 'tomate natural triturado':[3.5,1,0.2,1.2,10,240,25,10,0.4],'calabacín, berenjena, pimiento y tomate':[3.5,1.1,0.2,1.8,5,230,28,14,0.4],
+ 'calabacín, berenjena, pimiento y cebolla':[4,1.1,0.2,1.9,4,220,28,16,0.4],'calabacín, pimiento y cebolla':[4.2,1.1,0.2,1.6,4,220,30,18,0.4],
+ 'brócoli':[3,3,0.4,2.6,30,320,66,47,0.7],'coliflor':[3,2,0.3,2,30,300,44,22,0.4],'zanahoria, puerro y apio':[5,1.2,0.2,2.2,60,280,30,35,0.6],
+ 'zanahoria, puerro y calabacín':[5,1.2,0.2,2,35,270,32,30,0.6],'pimiento, judía verde y alcachofa':[5,2,0.2,3.5,30,280,50,30,0.8],
+ 'pimiento, judía verde y guisantes':[7,2.5,0.3,3,5,230,50,28,0.9],'champiñones':[1,3,0.3,1.5,5,320,90,3,0.5],'calabacín':[2.5,1.2,0.3,1,8,260,38,16,0.4],
+ 'manzana':[11.5,0.3,0.2,2.2,1,110,11,6,0.1],'naranja':[9,0.9,0.1,2,1,180,14,40,0.1],'pera':[11,0.4,0.1,3,1,120,12,9,0.2],'mandarinas':[10.5,0.8,0.3,1.8,2,165,20,37,0.2],
+ 'fresas':[6,0.7,0.3,2,1,150,24,16,0.4],'kiwi':[10.5,1.1,0.5,3,3,310,34,34,0.3],'piña':[11.5,0.5,0.1,1.4,1,110,8,13,0.3],'plátano':[20,1.1,0.3,2.5,1,360,22,5,0.3],
+ 'melocotón':[9,0.9,0.2,1.5,1,190,20,6,0.3],'sandía':[7.5,0.6,0.2,0.4,1,110,11,7,0.2],'melón':[7.5,0.8,0.2,0.9,15,270,15,9,0.2],'uvas':[16,0.7,0.2,0.9,2,190,20,10,0.3],
+ 'leche semidesnatada':[4.7,3.3,1.6,0,45,160,95,120,0],'leche sin lactosa':[4.7,3.3,1.6,0,45,160,95,120,0],
+ 'bebida de soja enriquecida en calcio':[2,3.3,1.8,0.5,40,120,50,120,0.4],'bebida de arroz enriquecida en calcio':[10,0.1,1,0,40,30,10,120,0.1],
+ 'yogur natural':[4.5,4,3.2,0,50,180,110,140,0.1],'yogur sin lactosa':[4.5,4,3,0,50,180,110,140,0.1],'yogur de soja natural':[2,4,2.2,1,30,150,60,120,0.6],
+ 'aceite de oliva virgen extra':[0,0,92,0,0,0,0,0,0.3],'nueces':[7,15,65,6.5,2,440,350,100,2.9],'almendras':[5,21,52,12,1,730,480,260,3.7],
+ 'semillas de girasol sin sal':[11,21,51,8.6,9,650,660,78,5],'aguacate':[2,2,15,6.7,7,485,52,12,0.6]
+};
+
 const POOLNAMES=['avena','arroz','pasta','patata','lentejas','garbanzos','alubias','quinoa','pescBlanco','pescAzul','ave','carne','huevo','tofu','queso','espinacas','judia','pimientos','brocoli','champi','fruta','aguacate','secos'];
 
 /* ---------- Platos (recetas escritas para esta web) ---------- */
@@ -621,12 +668,12 @@ const obj=()=>document.querySelector('input[name=obj]:checked')?.value||'mant';
 
 /* ---------- Cálculos ---------- */
 function calc(){
- const s=$('sexo').value,E=num('edad'),P0=num('peso');let T=num('talla');if(T>0&&T<3)T*=100;
+ const s=$('sexo').value,E=num('edad'),Pact=num('peso'),preg=['e1','e2','e3'].includes($('estado').value),Ppre=num('pesoPre'),P0=preg&&Ppre>0?Ppre:Pact;let T=num('talla');if(T>0&&T<3)T*=100;
  const p=pat(),fl={};FLAGS.forEach(f=>fl[f.id]=$('fl_'+f.id).checked);
  const sec=PAT.filter(x=>x.id!==p.id&&x.id!=='sano'&&$('p2_'+x.id)?.checked);
  const al={};ALERG.forEach(([id])=>al[id]=$('al_'+id).checked);if(al.gluten)fl.sinGluten=true;
  const fa=FA.find(a=>a.id===$('fa').value)||FA[2],FAv=fa[s];
- const Tm=T/100,imc=P0/(Tm*Tm),pi=s==='M'?T-104:T-100,ajust=pi+0.25*(P0-pi);
+ const Tm=T/100,imc=P0/(Tm*Tm),pi=22*Tm*Tm,ajust=pi+0.25*(P0-pi);
  const o=obj();let pObj=num('pesoObj');if(!(pObj>0))pObj=NaN;
  const imcObj=pObj/(Tm*Tm);
  let mode=$('pesoMode').value,met=$('metodo').value;if(met==='auto')met=o==='ganar'?'obj':'def';
@@ -634,21 +681,28 @@ function calc(){
   if(o!=='mant'&&met==='obj'&&pObj>0)mode='obj';
   else if(p.peso==='imc'&&o!=='perder')mode='imc';
   else if(p.peso==='ajustadoSiObeso'&&imc>=30)mode='ajustado';}
+ if($('pesoMode').value==='auto'){const fm=$('formula').value;if(fm==='mifflin'&&mode==='ajustado')mode='actual';else if(fm!=='mifflin'&&mode==='actual'&&imc>=25)mode='ajustado'}
  if(mode==='obj'&&!(pObj>0))mode='actual';
  const pImc=(p.imc||20)*Tm*Tm;
  const pc={actual:P0,ideal:pi,ajustado:ajust,obj:pObj,imc:pImc}[mode];
- const pcN={actual:'peso actual',ideal:'peso ideal',ajustado:'peso ajustado',obj:'peso objetivo',imc:`peso con IMC ${p.imc||20}`}[mode];
- const gebOf=w=>{if($('formula').value==='fao'){const t=s==='M'?[[0,14.7,496],[30,8.7,829],[60,10.5,596]]:[[0,15.3,679],[30,11.6,879],[60,13.5,487]];let k=t[0];for(const x of t)if(E>=x[0])k=x;return [k[1]*w+k[2],`FAO/OMS: ${String(k[1]).replace('.',',')} × ${fmt(w,1)} + ${k[2]}`]}
+ const pcN={actual:'peso actual',ideal:'peso de referencia (IMC 22)',ajustado:'peso ajustado',obj:'peso objetivo',imc:`peso con IMC ${p.imc||20}`}[mode];
+ const gebOf=w=>{if($('formula').value==='mifflin')return [10*w+6.25*T-5*E+(s==='M'?-161:5),`Mifflin-St Jeor: (10 × ${fmt(w,1)}) + (6,25 × ${fmt(T)}) − (5 × ${fmt(E)}) ${s==='M'?'− 161':'+ 5'}`];if($('formula').value==='fao'){const t=s==='M'?[[0,14.7,496],[30,8.7,829],[60,10.5,596]]:[[0,15.3,679],[30,11.6,879],[60,13.5,487]];let k=t[0];for(const x of t)if(E>=x[0])k=x;return [k[1]*w+k[2],`FAO/OMS: ${String(k[1]).replace('.',',')} × ${fmt(w,1)} + ${k[2]}`]}
   return s==='M'?[655+9.6*w+1.8*T-4.7*E,`655 + (9,6 × ${fmt(w,1)}) + (1,8 × ${fmt(T)}) − (4,7 × ${fmt(E)})`]:[66+13.7*w+5*T-6.8*E,`66 + (13,7 × ${fmt(w,1)}) + (5 × ${fmt(T)}) − (6,8 × ${fmt(E)})`]};
  const [geb,gebTxt]=gebOf(pc);const gebAct=gebOf(P0)[0];
  let fag=num('fag');if(!(fag>0))fag=p.fag||1;
- const est=$('estado').value,estK={e1:0,e2:350,e3:450,lac:400}[est]||0;
+ const est=$('estado').value,estK={e1:0,e2:350,e3:450,lac:500}[est]||0;
  const exD=[0,1,2,3,4,5,6].filter(i=>$('ex_'+i).checked),ext=$('exTipo').value==='otro'?['otro',$('exOtro').value.trim()||'otro ejercicio',num('exMet')>1?Math.min(20,num('exMet')):5]:(EXT.find(e=>e[0]===$('exTipo').value)||EXT.find(e=>e[0]==='gym')),exMin=num('exMin')||0,exK=exD.length?Math.round((ext[2]-1)*P0*exMin/60):0;
  let aj=0;const ritmo=+$('ritmo').value;
  if(mode!=='obj'){if(o==='perder')aj=-ritmo;else if(o==='ganar')aj=ritmo;else if(p.ajuste)aj=p.ajuste}
  const getBase=geb*FAv*fag,get=getBase+estK+aj;
  const man=num('kcalMan'),kcalObj=man>0?man:get;
- const maint=gebAct*FAv*fag+estK,prog=progPlan(kcalObj,maint,o),kcal=prog.kcal;
+ const maint=gebAct*FAv*fag+estK,prog=progPlan(kcalObj,maint,o);let kcal=prog.kcal;
+ // realimentación (criterios NICE) y desnutrición
+ const ph0=num('pesoHab'),perd0=ph0>0&&Pact>0?(ph0-Pact)/ph0*100:0,ayu=num('ayunoDias')||0,rr=$('realiRiesgo').value,imcA=Pact/(Tm*Tm);
+ const mayor=imcA<16||perd0>15||ayu>10||rr==='lab'||rr==='ambos',menor=[imcA<18.5,perd0>10,ayu>5,rr==='alc'||rr==='ambos'].filter(Boolean).length;
+ const refeed=Pact>0&&T>0&&(mayor||menor>=2);let refeedK=0;
+ if(refeed&&!(man>0)){refeedK=Math.round((imcA<14||ayu>15?10:20)*Pact);if(kcal>refeedK){kcal=refeedK;prog.on=false;prog.kcal=kcal}}
+ else if(p.id==='desnutricion'&&!(man>0)&&!(num('ingHab')>0)&&kcal>35*Pact){kcal=Math.round(35*Pact/10)*10;prog.on=false;prog.kcal=kcal}
  // comparación de los dos métodos
  const viaObj=pObj>0?gebOf(pObj)[0]*FAv*fag+estK:NaN,viaDef=gebAct*FAv*fag+estK+(o==='perder'?-ritmo:o==='ganar'?ritmo:0);
  const warns=[];
@@ -664,12 +718,15 @@ function calc(){
  // proteínas
  const ph=num('pesoHab');
  let pm=$('pMode').value,pv=num('pVal'),pDef=p.P;
- if(est==='e2'||est==='e3'||est==='lac')pDef={gkg:1.5};
+ if(est==='e2'||est==='e3'||est==='lac')pDef={pct:15};
  if(p.fg){const fg=num('fg');if(fg>0&&fg<25)pDef={gkg:0.6}}
  if(pm==='auto'){if(pDef.gkg){pm='gkg';pv=pDef.gkg}else{pm='pct';pv=pDef.pct}}
  if(!(pv>0))pv=pm==='gkg'?(pDef.gkg||1):(pDef.pct||15);
- const pw=pc;
+ const pw=imc>=30&&mode==='actual'?ajust:pc;
  let protG,protPct;if(pm==='gkg'){protG=pv*pw;protPct=protG*400/kcal}else{protPct=pv;protG=kcal*pv/400}
+ const renalLow=(pDef.gkg&&pDef.gkg<0.8)||(p.P.gkg&&p.P.gkg<0.8),pFloor=renalLow?0:(est==='lac'?1.3:['e2','e3'].includes(est)?1.1:E>=65||o==='perder'?1.0:0.8);
+ if(pFloor&&protG<pFloor*pw-0.5){if($('pMode').value==='auto'){protG=pFloor*pw;protPct=protG*400/kcal;warns.push(`Proteínas subidas al mínimo de ${fmt(pFloor,1)} g/kg (${fmt(protG)} g/día)${est==='lac'?' en la lactancia':['e2','e3'].includes(est)?' en el embarazo':E>=65?' por tener 65 años o más':o==='perder'?' para conservar la masa muscular mientras pierde peso':''}.`)}else warns.push(`Las proteínas quedan en ${fmt(protG/pw,2)} g/kg: por debajo del mínimo recomendado (${fmt(pFloor,1)} g/kg).`)}
+ const protLow=protG/pw<0.75;
  let gPct=num('gPct');if(!(gPct>0))gPct=p.G;
  const hcPct=100-protPct-gPct;
  const macro={hc:{pct:hcPct,kcal:kcal*hcPct/100,g:kcal*hcPct/400},p:{pct:protPct,kcal:protG*4,g:protG},g:{pct:gPct,kcal:kcal*gPct/100,g:kcal*gPct/900}};
@@ -692,7 +749,10 @@ function calc(){
  if(hipoE.length&&hiperE.length)warns.push(`Conflicto de energía: ${hipoE.map(x=>x.n).join(', ')} pide bajar calorías y ${hiperE.map(x=>x.n).join(', ')} pide subirlas. Decide tú la prioridad.`);
  if(exD.length&&FAv>=(s==='M'?1.6:1.7))warns.push('Ojo: has puesto actividad moderada o mayor y además días de ejercicio. Si la actividad ya incluye ese deporte, ponla en ligera para no contarlo dos veces.');
  const perdPct=ph>0&&P0>0?(ph-P0)/ph*100:NaN;
- if(imc<16||(perdPct>15))warns.push('Riesgo de síndrome de realimentación (IMC muy bajo o mucha pérdida de peso): requiere valoración clínica. Pauta de clase: empezar con 10–20 kcal/kg y subir poco a poco, con control de potasio, fósforo, magnesio y tiamina, siempre bajo supervisión.');
+ if(refeed)warns.push(`Riesgo de síndrome de realimentación (criterios NICE${mayor?'':': dos criterios menores'}): requiere valoración clínica. ${man>0?'Has puesto las kcal a mano: comprueba que no superan 10–20 kcal/kg al inicio.':`Se empieza con ${fmt(kcal)} kcal (${fmt(kcal/Pact)} kcal/kg) y se sube en 4–7 días`}, con control de potasio, fósforo, magnesio y tiamina, siempre bajo supervisión.`);
+ else if(p.id==='desnutricion'&&!(man>0)&&!(num('ingHab')>0))warns.push(`Desnutrición: se empieza con un máximo de 35 kcal/kg del peso actual (${fmt(kcal)} kcal) y se sube en las revisiones según tolerancia. Si anotas lo que come ahora, la subida se hace por fases.`);
+ if(preg&&!(Ppre>0))warns.push('Embarazo: indica el peso antes del embarazo. Mientras tanto se calcula con el peso actual.');
+ if(preg&&Ppre>0)warns.push(`Embarazo: los cálculos usan el peso antes del embarazo (${fmt(Ppre,1)} kg).`);
  // errores que bloquean el menú y el PDF
  const errs=[];
  if(!(E>=18&&E<=110))errs.push(E>0&&E<18?'Esta aplicación usa fórmulas y clasificaciones de adultos: no la uses con menores de 18 años.':'Falta la edad o no es válida.');
@@ -701,10 +761,10 @@ function calc(){
  if(!Number.isFinite(protPct)||!Number.isFinite(gPct)||protPct<=0||gPct<=0||protPct+gPct>80)errs.push(`Proteínas y grasas suman ${fmt(protPct+gPct)} %: no queda sitio para los hidratos. Revisa los porcentajes.`);
  if(($('fag').value.trim()&&!(num('fag')>0))||!Number.isFinite(pc)||pc<=0||!Number.isFinite(fag)||fag<0.5||fag>3)errs.push('Revisa el peso de cálculo y el factor de agresión.');
  if(exD.length&&(!(exMin>0)||exMin>720||!Number.isFinite(exK)))errs.push('Revisa los minutos de ejercicio.');
- if(!(kcal>=800&&kcal<=6000))errs.push('Las kcal salen fuera de lo razonable. Revisa los datos.');
+ if(!(kcal>=(refeed?300:800)&&kcal<=6000))errs.push('Las kcal salen fuera de lo razonable. Revisa los datos.');
  if(est&&o==='perder')errs.push('En embarazo y lactancia no se pautan dietas para perder peso.');
  if(pObj>0&&imcObj<17&&o==='perder')errs.push(`El peso objetivo deja un IMC de ${fmt(imcObj,1)}: por debajo de 17 no se genera una dieta para perder peso.`);
- return {s,E,P:P0,T,imc,pi,ajust,pc,pcN,mode,pObj,imcObj,o,geb,gebTxt,gebAct,fa,FAv,fag,estK,aj,getBase,kcal,man:man>0,macro,warns,p,fl,al,ph,icc,cin,cad,sum,dc,mg,liq,liqTxt,dis,viaObj,viaDef,weeks,met,exD,exK,ext,exMin,errs,sec,iddsi:$('iddsi').value,kcalObj,prog};
+ return {s,E,P:P0,Pact,pw,hipoP:protLow,old:E>=65,refeed,T,imc,pi,ajust,pc,pcN,mode,pObj,imcObj,o,geb,gebTxt,gebAct,fa,FAv,fag,estK,aj,getBase,kcal,man:man>0,macro,warns,p,fl,al,ph,icc,cin,cad,sum,dc,mg,liq,liqTxt,dis,viaObj,viaDef,weeks,met,exD,exK,ext,exMin,errs,sec,iddsi:$('iddsi').value,kcalObj,prog};
 }
 
 /* ---------- Cambio progresivo por fases ---------- */
@@ -713,6 +773,7 @@ function progPlan(target,maint,o){
  const base={on:false,S:hab>0?hab:maint,T:target,steps:[target],fase:1,N:1,kcal:target,why:'',src};
  if(!$('progOn').checked||!(target>0))return base;
  const hist=(()=>{try{return planes}catch(e){return []}})().filter(p=>p.fase&&p.kS&&p.o===o);const lastP=hist[hist.length-1];
+ if(!lastP&&!(hab>0))return {...base,why:'Sin ingesta habitual anotada: se aplica directamente el objetivo. Para hacer el cambio por fases, anota cuántas kcal come ahora.'};
  const S=lastP&&!(hab>0&&Math.abs(hab-lastP.kS)>50)?lastP.kS:(hab>0?hab:maint);
  if(!(S>0))return base;
  const diff=target-S,step=S*pct;
@@ -733,21 +794,22 @@ function progHtml(c){const g=c.prog;if(!$('progOn').checked)return '<p class="hi
 
 /* ---------- Intercambios ---------- */
 const half=x=>Math.max(0,Math.round(x*2)/2);
-function exchanges(c){const {hc,p,g}=c.macro,fl=c.fl,n={lac:fl.bajaP?1:2,ver:2,fru:fl.bajaK?2:3};
+function exchanges(c){const {hc,p,g}=c.macro,fl=c.fl,n={lac:fl.bajaP?1:2,ver:2,fru:fl.bajaK?2:3};if(c.kcal>2600){if(!fl.bajaP)n.lac+=1;if(!fl.bajaK)n.fru+=1}if(c.kcal>2900)n.ver+=1;if(c.hipoP)n.lac=1;
  if(c.p.id==='diabetes')n.fru=2;if(c.estK>0)n.lac=3;
- n.far=half((hc.g-10*(n.lac+n.ver+n.fru))/10);n.pro=half((p.g-n.lac*7-n.ver*2-n.far*1.5)/10);n.gra=half((g.g-n.lac*3-n.pro*5)/10);
+ n.far=half((hc.g-10*(n.lac+n.ver+n.fru))/10);n.pro=half((p.g-n.lac*7-n.ver*2-n.far*(c.hipoP?0.1:1.5))/10);n.gra=half((g.g-n.lac*3-n.pro*5)/10);
  const tot={hc:0,p:0,g:0};GR.forEach(x=>{tot.hc+=n[x.id]*x.hc;tot.p+=n[x.id]*x.p;tot.g+=n[x.id]*x.g});return {n,tot}}
 function spread(total,w){const steps=Math.round(total*2),ws=w.reduce((a,b)=>a+b,0)||1,raw=w.map(x=>x/ws*steps),base=raw.map(Math.floor);let left=steps-base.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-base[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0&&w[i]>0){base[i]++;left--}});return base.map(x=>x/2)}
 function perMeal(n,meals){const names=meals.map(m=>m[0]),pct=meals.map(m=>m[1]),w=map=>names.map(nm=>map[nm]??0),A={};
  A.lac=spread(n.lac,w({'Desayuno':3,'Merienda':2,'Recena':1.5,'Media mañana':1,'Cena':names.includes('Merienda')?0:1.5}));
- A.fru=spread(n.fru,w({'Media mañana':3,'Comida':2.5,'Cena':2,'Merienda':1.5,'Desayuno':1}));
+ A.fru=spreadInt(n.fru,w({'Media mañana':3,'Comida':2.5,'Cena':2,'Merienda':1.5,'Desayuno':1}));
  A.ver=spread(n.ver,w({'Comida':1,'Cena':1}));
  A.pro=spread(n.pro,w(n.pro>=5?{'Comida':4.5,'Cena':4,'Desayuno':.8,'Merienda':.8}:{'Comida':1,'Cena':1}));
- A.far=spread(n.far,pct);A.gra=spread(n.gra,pct);
+ A.far=farSpread(n.far,names,pct);A.gra=spread(n.gra,pct);
  return names.map((nm,i)=>({nm,pct:pct[i],q:Object.fromEntries(GR.map(g=>[g.id,A[g.id][i]]))}))}
 
 /* ---------- Generador de menú ---------- */
 function okOpt(o,c){const fl=c.fl,al=c.al;
+ if(o.only==='hipoP'&&!c.hipoP)return false;
  if(o.only==='hiposodica'&&!fl.hiposodica)return false;
  if(o.only==='sinGluten'&&!fl.sinGluten)return false;
  if(o.only==='sinLactosa'&&!(fl.sinLactosa&&!al.leche))return false;
@@ -765,8 +827,8 @@ function okOpt(o,c){const fl=c.fl,al=c.al;
  if(fl.textura&&f.includes('dur'))return false;
  const t=norm(o.t);if(c.dis.some(d=>d&&(t.includes(d)||(d.length>3&&t.includes(d.replace(/s$/,'')))))) return false;
  return true}
-function pick(pool,c,rot=0){const L=P[pool].filter(o=>okOpt(o,c));return L.length?L[rot%L.length]:null}
-function dishOk(d,c,rot){const ch={};for(const [r,pool] of d.s){const o=pick(pool,c,['fruta','pescBlanco','pescAzul','ave','carne','secos'].includes(pool)?rot:0);if(!o)return null;ch[r]=o}
+function pick(pool,c,rot=0){const L=P[pool].filter(o=>okOpt(o,c));if(c.hipoP){const ap=L.filter(o=>(o.f||[]).includes('ap'));if(ap.length)return ap[rot%ap.length]}return L.length?L[rot%L.length]:null}
+function dishOk(d,c,rot){const ch={};for(const [r,pool] of d.s){const o=pick(pool,c,['fruta','pescBlanco','pescAzul','ave','carne','secos','panDes','arroz','pasta','cuscus'].includes(pool)?rot:0);if(!o)return null;ch[r]=o}
  // nombres del plato que nombran alimentos concretos
  const nm=norm(d.n);if(c.dis.some(x=>x&&x.length>2&&nm.includes(x)))return null;
  if((d.ex||[]).some(e=>e[0]==='tomate'&&!tom(c)))return null;
@@ -797,7 +859,7 @@ function recipeInfo(it){const st=it.d?.st,c=last?.c;
   const bad=conds.some(([w,a])=>!okOpt({t:w,a},c))||(c.fl.hiposodica&&/\bsal\b/.test(txt.replace(/sin sal/g,'')));
   if(!missing&&!bad)return {steps:st,conds:conds.map(x=>x[2]||x[0])}}
  return {steps:genericSteps(it),conds:[]}}
-const recipeSteps=it=>recipeInfo(it).steps;
+const recipeSteps=it=>(it.k2?[K2STEP]:[]).concat(recipeInfo(it).steps);
 const condLine=it=>{const k=recipeInfo(it).conds;return k.length?'Para dar sabor (opcional): '+k.join(', '):''};
 function dishName(d,ch){let n=d.n.replace('{pro}',ch.pro?.t||'').replace('{ver}',ch.ver?.t||'');return cap(n)}
 function buildWeek(c,meals){
@@ -805,7 +867,7 @@ function buildWeek(c,meals){
  const IDD={3:'licuado',4:'triturado',5:'picado y húmedo',6:'suave y tamaño bocado',7:'fácil masticación'},textNote=c.fl.textura?` (IDDSI ${c.iddsi}: ${IDD[c.iddsi]||'triturado'})`:'';
  for(let di=0;di<7;di++){const rot=di+seedR,day={name:DAYS[di],meals:[]};const dq=iaDayQ(meals,di);
   for(const [mIdx,m] of meals.entries()){const q=dq[mIdx],items=[];if(iaLibreAt(m.nm,di)){day.meals.push({nm:m.nm,pct:m.pct,items:[libreItem(c,m)]});continue}const fx=iaFijoAt(m.nm,di);
-   const generic=(role,ints,pool,label)=>{const o=pick(pool,c,['fruta','snackPro','yogur','lac','secos'].includes(pool)?rot:0);if(!o||ints<=0)return;items.push({t:label?label(o):cap(o.t),ing:[[o.t,amt(o,ints),o,ints]]})};
+   const generic=(role,ints,pool,label)=>{const o=pick(pool,c,['fruta','snackPro','yogur','lac','secos','panDes'].includes(pool)?rot:0);if(!o||ints<=0)return;items.push({t:label?label(o):cap(o.t),ing:[[o.t,amt(o,ints),o,ints]]})};
    const useDish=(res,alloc)=>{const {d,ch}=res,ing=[];for(const [r] of d.s){const ints=alloc[r]||0;if(ints>0)ing.push([ch[r].t,amt(ch[r],ints),ch[r],ints])}(d.ex||[]).forEach(e=>{if(e[0]==='tomate'&&tom(c))ing.push(tom(c))});
     if(!ing.length)return;const missing=d.s.some(([r])=>!(alloc[r]>0));const titles={pastaTom:'Pasta con tomate',quesoTom:'Queso fresco con verduras',tortFrancesa:'Tortilla francesa con ensalada',cremaCalab:'Crema de verduras',brocoliV:`${ch.ver?.t||'Verduras'} al vapor`,cPbVapor:`${ch.pro?.t||'Pescado'} al vapor`,cAve:`${ch.pro?.t||'Ave'} a la plancha`,cHuevo:'Tortilla francesa',cTofu:'Tofu a la plancha',cQueso:'Queso fresco'};const title=missing?cap(ing.map(i=>i[0]).join(' + ')):(titles[d.id]||dishName(d,ch));items.push({t:cap(title)+(c.fl.textura&&!d.soft?textNote:''),ing,d,key:res.key});};
    const used={};
@@ -814,7 +876,7 @@ function buildWeek(c,meals){
     const pr=pickSlot(cats,c,counter,rot,`${di}|Comida|1`);
     let pcat=PLAN.segundo[(di+seedR)%7];if(c.fl.vegetariana)pcat=VEGMAP[pcat]||pcat;
     const sg=q.pro>0?pickSlot(CHAIN[pcat],c,counter,rot,`${di}|Comida|2`):null;
-    const capF=pr&&pr.d.cat==='legumbre'?4:5,breadI=q.far>=3?1:0,farPr=pr&&pr.d.s.some(s=>s[0]==='far')?Math.min(capF,q.far-breadI):0;
+    const capF=pr&&pr.d.cat==='legumbre'?5:6,breadI=q.far>=3?1:0,farPr=pr&&pr.d.s.some(s=>s[0]==='far')?Math.min(capF,q.far-breadI):0;
     const verDishes=[pr,sg].filter(x=>x&&x.d.s.some(s=>s[0]==='ver'));
     const vEach=verDishes.length?half(q.ver/verDishes.length):0;
     if(pr){useDish(pr,{far:farPr,ver:verDishes.includes(pr)?(verDishes.length>1?q.ver-vEach:q.ver):0});used.far=farPr;used.ver=verDishes.includes(pr)?(verDishes.length>1?q.ver-vEach:q.ver):0}
@@ -848,17 +910,17 @@ function buildWeek(c,meals){
    if(left('pro')>0)generic('pro',left('pro'),isSnack?'snackPro':'queso');
    if(left('ver')>0)generic('ver',left('ver'),'ensalada',o=>'Ensalada de '+o.t);
    if(left('far')>0)generic('far',left('far'),'panDes');
-   if(left('fru')>0){const o=pick('fruta',c,rot+m.nm.length);if(o)items.push({t:(m.nm==='Comida'||m.nm==='Cena'?'Postre: ':'')+cap(o.t),ing:[[o.t,amt(o,left('fru')),o,left('fru')]]})}
+   if(left('fru')>0){const o=pickFruit(c,rot+m.nm.length,left('fru'));if(o)items.push({t:(m.nm==='Comida'||m.nm==='Cena'?'Postre: ':'')+cap(o.t),ing:[[o.t,amt(o,left('fru')),o,left('fru')]]})}
    if(left('gra')>0){if(isSnack&&!items.some(x=>x.ing.some(i=>i[2]&&P.panDes.includes(i[2])))){const o=pick('secos',c,rot);if(o)items.push({t:'Frutos secos: '+o.t,ing:[[o.t,amt(o,left('gra')),o,left('gra')]]});else generic('gra',left('gra'),'aceite',o=>cap(o.t))}
     else{const o=oil(c);if(o)items.push(o===P.aceite[0]?{t:'Aceite de oliva (cocinar y aliñar)',ing:[[o.t,amt(o,left('gra')),o,left('gra')]],oil:1}:{t:cap(o.t),ing:[[o.t,amt(o,left('gra')),o,left('gra')]]})}}
    day.meals.push({nm:m.nm,pct:m.pct,items});
   }
   if(c.exK>0&&c.exD.includes(di)){day.ex=true;const xm=extraMeal(c,rot);const i=day.meals.findIndex(x=>x.nm==='Merienda');day.meals.splice(i>=0?i+1:day.meals.length,0,xm)}
   week.push(day)}
- applyPortions(week,c);return week}
+ refineWeek(week,c);applyPortions(week,c);return week}
 function extraMeal(c,rot){const k=c.exK,hc=k*.6/4,pg=k*.2/4,gg=k*.2/9,items=[];
  let fru=hc>=40?2:hc>=15?1:.5,far=half((hc-fru*10)/10),pro=pg>=5?half((pg-far*1.5)/10):0,gra=half((gg-pro*5)/10);
- const fr=pick('fruta',c,rot+3);if(fr)items.push({t:cap(fr.t),ing:[[fr.t,amt(fr,fru),fr,fru]]});
+ const fr=pickFruit(c,rot+3,fru);if(fr)items.push({t:cap(fr.t),ing:[[fr.t,amt(fr,fru),fr,fru]]});
  const pan=far>0?pick('panDes',c,0):null,pr=pro>0?pick('snackPro',c,rot+1):null;
  if(pan){const ing=[[pan.t,amt(pan,far),pan,far]];if(pr)ing.push([pr.t,amt(pr,pro),pr,pro]);const tm=tom(c);if(tm&&!pr)ing.push(tm);items.push({t:pr?`Bocadillo de ${pr.t}`:(tm?'Tostada con tomate':'Tostada'),ing})}else if(pr)items.push({t:cap(pr.t),ing:[[pr.t,amt(pr,pro),pr,pro]]});
  if(gra>0){const o=pick('secos',c,rot)||oil(c);if(o)items.push({t:o===P.aceite[0]?'Aceite de oliva (en la tostada)':(P.secos.includes(o)?'Frutos secos: ':'')+o.t,ing:[[o.t,amt(o,gra),o,gra]]})}
@@ -882,12 +944,6 @@ function applyPortions(week,c){for(let di=0;di<week.length;di++)for(const {it,in
 function portionEditor(day=0){if(!last)return;const box=$('portionEditor');box.hidden=false;const lines=ingredientRows(last.week,day);box.innerHTML=`<h3>Editar cantidades y sustituciones</h3><p class="hint">Los cambios se conservan en la ficha. Al cambiar un alimento por otro se mantiene el mismo número de intercambios (la cantidad se ajusta sola); después puedes corregir los gramos. Cambiar de menú descarta las ediciones.</p><label>Día<select id="editDay">${DAYS.map((d,i)=>`<option value="${i}" ${day===i?'selected':''}>${esc(d)}</option>`).join('')}</select></label><div class="scroll"><table><thead><tr><th>Comida / ingrediente</th><th>Sustituto</th><th>Cantidad</th></tr></thead><tbody>${lines.map((r,i)=>{const o=r.ing[2], originalName=r.key.split('|').slice(4).join('|'),pool=Object.values(P).find(a=>a.some(x=>x.t===originalName))||[o],opts=pool.filter(x=>okOpt(x,last.c)&&(x.m||'g')===(o.m||'g'));if(!opts.includes(o))opts.unshift(o);return `<tr><td>${esc(r.m.nm)} · ${esc(originalName)}</td><td><select id="editFood${i}" aria-label="Sustituto de ${esc(originalName)}">${opts.map(x=>`<option value="${esc(x.t)}" ${x.t===o.t?'selected':''}>${esc(x.t)}</option>`).join('')}</select></td><td><input id="editQty${i}" aria-label="Cantidad de ${esc(originalName)} en ${esc(o.m||'g')}" type="number" min="1" max="2000" step="0.1" value="${qty(o,r.ing[3])}"> ${esc(o.m||'g')}</td></tr>`}).join('')}</tbody></table></div><div class="tools"><button type="button" class="btn t" id="applyPortion">Aplicar y recalcular</button><button type="button" class="btn s" id="clearPortion">Restablecer cantidades</button><button type="button" class="btn s" id="closePortion">Cerrar</button><span class="hint" role="status" id="editMsg"></span></div>`;
  lines.forEach((r,i)=>{$('editFood'+i).onchange=e=>{const nx=Object.values(P).flat().find(x=>x.t===e.target.value&&(x.m||'g')===(r.ing[2].m||'g'));if(nx)$('editQty'+i).value=Math.round(r.ing[3]*nx.g*10)/10}});$('editDay').onchange=e=>portionEditor(+e.target.value);$('closePortion').onclick=()=>box.hidden=true;$('clearPortion').onclick=()=>{portionEdits={};render();portionEditor(day);autoSave()};$('applyPortion').onclick=()=>{const changes={};for(let i=0;i<lines.length;i++){const value=Number($('editQty'+i).value);if(!Number.isFinite(value)||value<1||value>2000){$('editMsg').textContent='Las cantidades deben estar entre 1 y 2000.';return}const food=$('editFood'+i).value;const r=lines[i];if(food!==r.ing[2].t||Math.abs(value-qty(r.ing[2],r.ing[3]))>.001)changes[r.key]={food,qty:value};}Object.assign(portionEdits,changes);render();portionEditor(day);autoSave()};}
 
-function dayTot(d){const t={hc:0,p:0,g:0};d.meals.forEach(m=>m.items.forEach(it=>{if(it.libre){t.hc+=it.lhc;t.p+=it.lp;t.g+=it.lg}}));d.meals.forEach(m=>{m.items.forEach(it=>it.ing.forEach(([, ,o,ints])=>{const g=o&&GRP.get(o);if(g){const n=qty(o,ints)/o.g;t.hc+=n*GRN[g].hc;t.p+=n*GRN[g].p;t.g+=n*GRN[g].g}}))});t.kcal=t.hc*4+t.p*4+t.g*9;return t}
-function menuCheck(c,week){const m=c.macro,tg={kcal:c.kcal,hc:m.hc.g,p:m.p.g,g:m.g.g},bad=[];
- const rows=week.map(d=>{const t=dayTot(d);const cell=k=>{const extra=d.ex?c.exK:0, target=tg[k]+({kcal:extra,hc:extra*.6/4,p:extra*.2/4,g:extra*.2/9}[k]);const dv=target?(t[k]-target)/target:0;const off=!Number.isFinite(t[k])||Math.abs(t[k]-target)>target*.12+1e-8;if(off)bad.push(`${d.name}: ${({kcal:'energía',hc:'hidratos',p:'proteínas',g:'grasas'})[k]} ${dv>0?'por encima':'por debajo'} (${fmt(t[k])} de ${fmt(target)})`);return `<td class="n ${off?'bad':''}">${fmt(t[k])}</td>`};return `<tr><td>${d.name}</td>${cell('kcal')}${cell('hc')}${cell('p')}${cell('g')}</tr>`}).join('');
- return {ok:!bad.length,bad,html:`<div class="blk"><h3>Comprobación nutricional del menú</h3><p class="hint">Estimación según intercambios (incluida la toma extra de ejercicio); no es un análisis de composición real. Objetivo: ${fmt(tg.kcal)} kcal · HC ${fmt(tg.hc)} g · P ${fmt(tg.p)} g · G ${fmt(tg.g)} g.</p><div class="scroll"><table><thead><tr><th>Día</th><th class="n">kcal</th><th class="n">HC (g)</th><th class="n">Prot. (g)</th><th class="n">Grasas (g)</th></tr></thead><tbody>${rows}</tbody></table></div>${bad.length?`<div class="alert">Revisa antes de entregar: ${bad.slice(0,6).map(esc).join(' · ')}${bad.length>6?' …':''}</div>`:'<p class="ok">Estimación dentro de ±12 % del objetivo; no implica validación clínica.</p>'}</div>`}}
-
-function deliveryIssues(c,week){const issues=[];if(composition.size){for(const d of week){const r=compositionDay(d),targets={kcal:c.kcal+(d.ex?c.exK:0),hc:c.macro.hc.g+(d.ex?c.exK*.6/4:0),p:c.macro.p.g+(d.ex?c.exK*.2/4:0),g:c.macro.g.g+(d.ex?c.exK*.2/9:0)};if(['kcal','hc','p','g'].some(k=>r.missing[k].size||!r.count)){issues.push('Composición importada incompleta para energía o macros.');break}if(Object.keys(targets).some(k=>Math.abs(r.totals[k]-targets[k])>targets[k]*.12))issues.push('Composición importada fuera de ±12 % de objetivos.')}}if(!menuCheck(c,week).ok)issues.push('Desviaciones de energía o macronutrientes superiores al 12 %.');if(week.some(d=>d.meals.some(m=>m.items.some(it=>it.ing.some(([t,,o])=>!okOpt(o||{t},c))))))issues.push('Ingrediente incompatible con las exclusiones.');return [...new Set(issues)]}
 function reviewItems(c,week){const r=[];
  if(c.imc<16||(c.ph>0&&(c.ph-c.P)/c.ph>.15))r.push('Riesgo de realimentación: necesita valoración clínica antes de empezar el plan.');
  if(c.p.id!=='sano'||c.sec.length||$('estado').value)r.push('Patología o estado fisiológico: adapta la pauta al caso concreto (analíticas, medicación).');
@@ -895,6 +951,106 @@ function reviewItems(c,week){const r=[];
  if(c.fl.textura)r.push('Textura modificada: comprueba que cada plato cumple el nivel IDDSI indicado.');
  if(Object.entries(c.fl).some(([k,v])=>v&&!['vegetariana','textura'].includes(k)))r.push('Restricciones (sodio, potasio, fósforo, gluten, lactosa…): el menú usa listas de alimentos permitidos, no cantidades analizadas.');
  return r}
+
+const POOL_OF=new Map();Object.entries(P).forEach(([k,L])=>L.forEach(o=>{if(!POOL_OF.has(o))POOL_OF.set(o,k)}));
+function compOf(o){if(!o)return null;const u=composition.size?composition.get(o.t+'|'+(o.m||'g')):null;
+ if(u&&u.hc!=null&&u.p!=null&&u.g!=null)return Object.fromEntries(COMP_KEYS.map(k=>[k,u[k]??0]));
+ const r=COMP_RAW[o.t];if(r)return Object.fromEntries(COMP_KEYS.map((k,i)=>[k,r[i]]));
+ const g=GRP.get(o);if(!g)return null;const G=GRN[g],f=100/o.g;return {hc:G.hc*f,p:G.p*f,g:G.g*f,fibra:0,sodio:0,potasio:0,fosforo:0,calcio:0,hierro:0}}
+function itemsTot(items){const t={kcal:0,hc:0,p:0,g:0,fibra:0,sodio:0,potasio:0,fosforo:0,calcio:0,hierro:0};
+ items.forEach(it=>{if(it.libre){t.hc+=it.lhc;t.p+=it.lp;t.g+=it.lg;return}it.ing.forEach(([, ,o,ints])=>{const cp=compOf(o);if(!cp)return;const q=qty(o,ints)/100;COMP_KEYS.forEach(k=>t[k]+=cp[k]*q*(k==='potasio'&&it.k2?.5:1))})});
+ t.kcal=t.hc*4+t.p*4+t.g*9;return t}
+const mealTot=ml=>itemsTot(ml.items);
+function dayTot(d){return itemsTot(d.meals.flatMap(m=>m.items))}
+function dayTarget(c,d){const m=c.macro,x=d.ex?c.exK:0;return {kcal:c.kcal+x,hc:m.hc.g+x*.6/4,p:m.p.g+x*.2/4,g:m.g.g+x*.2/9}}
+const isDiab=c=>[c.p,...c.sec].some(x=>x.id==='diabetes');
+const racHC=ml=>Math.round(mealTot(ml).hc/10*2)/2;
+/* topes realistas por ración (g o ml de una línea de ingrediente) */
+const CAP={panDes:{main:60,des:80,snack:60},avena:{all:80},arroz:{all:120},pasta:{all:120},quinoa:{all:100},cuscus:{all:100},lentejas:{all:100},garbanzos:{all:100},alubias:{all:100},patata:{all:300},
+ pescBlanco:{all:200},pescAzul:{all:180},ave:{all:180},carne:{all:180},tofu:{all:150},queso:{main:125,snack:60,des:60},snackPro:{all:80},extraPro:{all:60},aceite:{main:30,des:20,snack:15},secos:{all:30}};
+const mealKind=nm=>nm==='Desayuno'?'des':['Comida','Cena'].includes(nm)?'main':'snack';
+function capOf(o,nm){const p=POOL_OF.get(o),cp=CAP[p];if(!cp||o.u)return Infinity;let v=cp.all??cp[mealKind(nm)]??Infinity;if(p==='snackPro'&&/queso fresco/.test(o.t))v=60;return v}
+const FARP=['arroz','pasta','quinoa','cuscus','lentejas','garbanzos','alubias','patata','avena'];
+function lines(d,sel){const L=[];d.meals.forEach(ml=>ml.items.forEach(it=>{if(it.libre)return;it.ing.forEach(ing=>{const o=ing[2];if(o&&sel(o,ml,it))L.push({ing,o,ml,it,cap:capOf(o,ml.nm)})})}));return L}
+const gOf=x=>qty(x.o,x.ing[3]);
+function addInts(x,ints){const room=Math.max(0,(x.cap-gOf(x))/x.o.g),take=Math.min(room,ints);x.ing[3]+=take;return take}
+function newItem(d,nm,pool,c,label){const ml=d.meals.find(m=>m.nm===nm);if(!ml)return null;const o=pick(pool,c,0);if(!o||ml.items.some(it=>it.ing.some(i=>i[2]===o)))return null;const ing=[o.t,'',o,0];const it={t:label(o),ing:[ing]};ml.items.push(it);return {ing,o,ml,it,cap:capOf(o,ml.nm)}}
+function realism(d,c){
+ // 1) pan con tope por toma; lo que sobra pasa a otros farináceos
+ let pool=0;lines(d,o=>POOL_OF.get(o)==='panDes').forEach(x=>{const g=gOf(x);if(g>x.cap+.01){pool+=(g-x.cap)/x.o.g;x.ing[3]=x.cap/x.o.g}});
+ const budget=c.kcal<2200?150:c.kcal<2800?200:250,ord={snack:0,main:1,des:2};let tot=lines(d,o=>POOL_OF.get(o)==='panDes').reduce((a,x)=>a+gOf(x),0);
+ for(const x of lines(d,o=>POOL_OF.get(o)==='panDes').sort((a,b)=>ord[mealKind(a.ml.nm)]-ord[mealKind(b.ml.nm)])){if(tot<=budget)break;const g=gOf(x);let cut=Math.min(g,tot-budget);if(g-cut<30)cut=g;x.ing[3]=(g-cut)/x.o.g;tot-=cut;let ints=cut/x.o.g;
+  if(mealKind(x.ml.nm)==='snack'){const av=pick('avena',c,0);if(av){let ln=null;x.ml.items.forEach(it=>it.ing.forEach(i=>{if(i[2]===av)ln=i}));if(!ln){ln=[av.t,'',av,0];x.ml.items.push({t:'Copos de avena (con la leche o el yogur)',ing:[ln]})}const room=Math.max(0,(40-qty(av,ln[3]))/av.g),take=Math.min(room,ints);ln[3]+=take;ints-=take}}
+  pool+=ints}
+ if(pool>0){const order=[...lines(d,(o,ml)=>ml.nm==='Comida'&&FARP.includes(POOL_OF.get(o))),...lines(d,(o,ml)=>ml.nm==='Cena'&&FARP.includes(POOL_OF.get(o)))];
+  for(const x of order){if(pool<=0)break;pool-=addInts(x,pool)}
+  for(const [nm,pl] of [['Cena','patata'],['Cena','arroz'],['Comida','arroz'],['Comida','patata']]){if(pool<=0)break;const x=newItem(d,nm,pl,c,o=>o.t==='patata'?'Patata cocida o asada':'Guarnición: '+o.t);if(x)pool-=addInts(x,pool)}
+  if(pool>0){const x=newItem(d,'Desayuno','avena',c,o=>cap(o.t));if(x)pool-=addInts(x,pool)}
+  if(pool>0){const L=lines(d,o=>GRP.get(o)==='far');if(L.length)L.sort((a,b)=>gOf(b)-gOf(a))[0].ing[3]+=pool}}
+ // 2) proteicos con tope por ración; lo que sobra va a la otra comida principal
+ let pp=0;lines(d,o=>GRP.get(o)==='pro'&&!o.u).forEach(x=>{const g=gOf(x);if(g>x.cap+.01){pp+=(g-x.cap)/x.o.g;x.ing[3]=x.cap/x.o.g}});
+ if(pp>0){for(const x of lines(d,(o,ml)=>GRP.get(o)==='pro'&&!o.u&&mealKind(ml.nm)==='main')){if(pp<=0)break;pp-=addInts(x,pp)}
+  if(pp>0){const L=lines(d,o=>GRP.get(o)==='pro'&&!o.u);if(L.length)L[0].ing[3]+=pp}}
+ // 3) potasio: patata y legumbres con remojo y doble cocción
+ const RAWV=['ensalada','picadillo','tomate'];
+ if(c.fl.bajaK)d.meals.forEach(ml=>ml.items.forEach(it=>{if(!it.k2&&it.ing.some(x=>x[2]&&((x[2].f||[]).includes('k2')||(GRP.get(x[2])==='ver'&&!RAWV.includes(POOL_OF.get(x[2]))&&/crema|hervid|cocid|sopa|puré|pure|estofad|guis|vapor/i.test(it.t))))){it.k2=true;it.t+=' (remojo y doble cocción)'}}))}
+function fitCore(d,c){const T=dayTarget(c,d);
+ const FAR=lines(d,o=>GRP.get(o)==='far'&&!o.u),PRO=lines(d,o=>GRP.get(o)==='pro'&&!o.u);let OIL=lines(d,o=>POOL_OF.get(o)==='aceite');
+ if(!OIL.length&&okOpt(P.aceite[0],c)){const ml=d.meals.find(m=>m.nm==='Comida')||d.meals[0];if(ml){const o=P.aceite[0],ing=[o.t,'',o,0];ml.items.push({t:'Aceite de oliva (cocinar y aliñar)',ing:[ing],oil:1});OIL=[{ing,o,ml,cap:capOf(o,ml.nm)}]}}
+ const mainMin=c.hipoP?40:c.kcal<1700?60:c.kcal<2100?70:80,FL={lentejas:c.kcal<1700?40:50,garbanzos:c.kcal<1700?40:50,alubias:c.kcal<1700?40:50,arroz:40,pasta:40,quinoa:40,cuscus:40,patata:100},floor=x=>GRP.get(x.o)==='pro'?(mealKind(x.ml.nm)==='main'?mainMin:25):(FL[POOL_OF.get(x.o)]||x.o.g*.5);
+ const scale=(L,key,err)=>{const tot=L.reduce((a,x)=>a+compOf(x.o)[key]*gOf(x)/100,0);if(tot<=.5)return;const s=Math.max(.6,Math.min(1.6,1+err/tot));
+  L.forEach(x=>{const g=gOf(x);let ng=g*s;if(s>1)ng=Math.min(ng,Math.max(x.cap,g));ng=Math.max(ng,Math.min(g,floor(x)));x.ing[3]=ng/x.o.g})};
+ FAR.forEach(x=>{const f=FL[POOL_OF.get(x.o)];if(f&&gOf(x)<f)x.ing[3]=f/x.o.g});
+ const LEG=FAR.filter(x=>['lentejas','garbanzos','alubias'].includes(POOL_OF.get(x.o)));
+ const legCut=ex=>{for(const x of LEG){if(ex<=0)break;const g=gOf(x),pp=compOf(x.o).p/100,can=Math.max(0,g-(c.kcal<1700?50:60)),cut=Math.min(can,ex/pp);x.ing[3]=(g-cut)/x.o.g;ex-=cut*pp}};
+ const oil=eg=>{if(!OIL.length)return;const tot=OIL.reduce((a,x)=>a+gOf(x),0),dm=eg/.92;OIL.forEach(x=>{const cur=gOf(x),sh=tot>0?cur/tot:1/OIL.length;x.ing[3]=Math.max(0,Math.min(x.cap,cur+dm*sh))/x.o.g})};
+ for(let k=0;k<14;k++){let R=dayTot(d);const tHC=T.hc-Math.max(0,R.p-T.p);if(Math.abs(tHC-R.hc)>1)scale(FAR,'hc',tHC-R.hc);R=dayTot(d);if(Math.abs(T.p-R.p)>1)scale(PRO,'p',T.p-R.p);R=dayTot(d);if(R.p-T.p>2)legCut(R.p-T.p);R=dayTot(d);if(Math.abs(T.g-R.g)>.5)oil(T.g-R.g)}
+ // redondeo a cantidades de cocina
+ [...FAR,...PRO].forEach(x=>{const g=Math.max(5,Math.round(gOf(x)/5)*5);x.ing[3]=g/x.o.g});
+ lines(d,o=>POOL_OF.get(o)==='secos').forEach(x=>{x.ing[3]=Math.max(10,Math.round(gOf(x)/5)*5)/x.o.g});
+ const R=dayTot(d);oil(T.g-R.g);OIL.forEach(x=>{x.ing[3]=Math.round(gOf(x))/x.o.g});
+ d.meals.forEach(ml=>{ml.items.forEach(it=>{if(!it.libre)it.ing=it.ing.filter(i=>!i[2]||i[3]>1e-6)});ml.items=ml.items.filter(it=>it.libre||it.ing.length)})}
+function prune(d,c){let ch=false;const minPro=c.hipoP?50:80;
+ d.meals.forEach(ml=>ml.items.forEach(it=>{if(it.libre||it.oil)return;const before=it.ing.length;
+  it.ing=it.ing.filter(i=>{const o=i[2];if(!o||o.u)return true;const g=qty(o,i[3]),pool=POOL_OF.get(o),grp=GRP.get(o);
+   if(pool==='panDes'&&g<20)return false;if(grp==='far'&&pool!=='panDes'&&g<15)return false;return true});
+  if(it.ing.length!==before){ch=true;it.pruned=true}}));
+ d.meals.forEach(ml=>{ml.items=ml.items.filter(it=>{if(it.libre||it.oil)return true;const sub=it.ing.filter(i=>i[2]&&!['tomate','aceite'].includes(POOL_OF.get(i[2])));if(!sub.length)return false;if(it.pruned){it.t=cap(sub.map(i=>i[0]).join(' con '))+(it.k2?' (remojo y doble cocción)':'');delete it.d;delete it.pruned}return true})});
+ return ch}
+function fitDay(d,c){const T=dayTarget(c,d);
+ for(let r=0;r<5;r++){fitCore(d,c);const ch=prune(d,c);const R=dayTot(d);let add=false;
+  if(R.hc<T.hc-8){for(const [nm,pl] of [['Comida','arroz'],['Cena','patata'],['Desayuno','avena'],['Cena','arroz'],['Merienda','avena'],['Comida','patata']]){const x=newItem(d,nm,pl,c,o=>o.t==='patata'?'Patata cocida o asada':pl==='avena'?cap(o.t):'Guarnición: '+o.t);if(x){x.ing[3]=1;add=true;break}}}
+  if(R.g<T.g-5){for(const nm of ['Media mañana','Merienda','Desayuno']){const x=newItem(d,nm,'secos',c,o=>'Frutos secos: '+o.t);if(x){x.ing[3]=1;add=true;break}}}
+  if(!ch&&!add)break}
+ d.meals.forEach(ml=>ml.items.forEach(it=>it.ing.forEach(i=>{if(i[2])i[1]=amt(i[2],i[3])})))}
+function refineWeek(week,c){week.forEach(d=>{realism(d,c);fitDay(d,c)})}
+function pickFruit(c,rot,ints){let L=P.fruta.filter(o=>okOpt(o,c));if(ints<1.5){const big=L.filter(o=>o.g>=80);if(big.length)L=big}return L.length?L[rot%L.length]:null}
+function spreadInt(total,w){const steps=Math.round(total),ws=w.reduce((a,b)=>a+b,0)||1,raw=w.map(x=>x/ws*steps),base=raw.map(Math.floor);let left=steps-base.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-base[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0&&w[i]>0){base[i]++;left--}});return base}
+function farSpread(total,names,pct){const capM={'Desayuno':4,'Media mañana':3,'Merienda':3,'Recena':2};let over=0;const a=spread(total,pct).map((v,i)=>{const cm=capM[names[i]];if(cm!=null&&v>cm){over+=v-cm;return cm}return v});
+ const mi=names.map((n,i)=>[n,i]).filter(([n])=>n==='Comida'||n==='Cena');if(over>0&&mi.length){const add=spread(over,mi.map(([n])=>n==='Comida'?.6:.4));mi.forEach(([,i],k)=>a[i]+=add[k])}return a}
+const K2STEP='Para bajar el potasio: pela y trocea la patata o la verdura (la legumbre, ya cocida y escurrida), déjala en remojo en agua abundante 8–12 horas cambiando el agua, cuécela, tira esa primera agua y termina la cocción en agua nueva.';
+function menuCheck(c,week){const bad=[],notes=[];const rows=week.map(d=>({d,t:dayTot(d),T:dayTarget(c,d)}));
+ const avg=(k,f)=>rows.reduce((a,r)=>a+r[f][k],0)/rows.length;const KS=['kcal','hc','p','g','fibra','sodio','potasio','fosforo','calcio','hierro'];
+ const A=Object.fromEntries(KS.map(k=>[k,avg(k,'t')])),AT=Object.fromEntries(['kcal','hc','p','g'].map(k=>[k,avg(k,'T')]));
+ const pc=(o,k,f)=>o.kcal>0?o[k]*f/o.kcal*100:0;
+ if(Math.abs(A.kcal-AT.kcal)>50)bad.push(`Media semanal ${fmt(A.kcal)} kcal frente a ${fmt(AT.kcal)} (margen ±50 kcal)`);
+ [['hc',4,'hidratos'],['p',4,'proteínas'],['g',9,'grasas']].forEach(([k,f,n])=>{const a=pc(A,k,f),b=pc(AT,k,f);if(Math.abs(a-b)>3)bad.push(`Media semanal de ${n}: ${fmt(a,1)} % frente a ${fmt(b,1)} % (margen ±3 puntos)`)});
+ rows.forEach(r=>{if(Math.abs(r.t.kcal-r.T.kcal)>r.T.kcal*.1)bad.push(`${r.d.name}: ${fmt(r.t.kcal)} kcal frente a ${fmt(r.T.kcal)} (margen ±10 % por día)`)});
+ if(c.hipoP&&A.p>AT.p*1.1)bad.push(`Proteínas ${fmt(A.p)} g/día frente a ${fmt(AT.p)} g: la dieta hipoproteica no se cumple`);
+ if(!c.fl.bajaFibra&&!c.fl.bajaK&&!c.fl.textura&&A.fibra<25)notes.push(`Fibra media ${fmt(A.fibra)} g/día: se recomiendan 25 g o más.`);
+ if(A.fibra>50)notes.push(`Fibra media ${fmt(A.fibra)} g/día: es mucha. Auméntala poco a poco y con suficiente agua, o cambia parte del pan integral por blanco.`);
+ if(c.fl.hiposodica&&A.sodio>2000)notes.push(`Sodio de los alimentos ${fmt(A.sodio)} mg/día: supera los 2000 mg (5 g de sal) de una dieta hiposódica.`);else if(!c.fl.hiposodica&&A.sodio>2400)notes.push(`Sodio de los alimentos ${fmt(A.sodio)} mg/día: más de 6 g de sal sin contar la que se añade.`);
+ if(c.fl.bajaK&&A.potasio>2500)notes.push(`Potasio ${fmt(A.potasio)} mg/día (estimando que el remojo y la doble cocción quitan la mitad): ajústalo a la analítica.`);
+ if(c.fl.bajaP&&A.fosforo>1000)notes.push(`Fósforo ${fmt(A.fosforo)} mg/día: en dietas bajas en fósforo se suele limitar a 800–1000 mg.`);
+ if(!c.fl.bajaP&&A.calcio<800)notes.push(`Calcio ${fmt(A.calcio)} mg/día: por debajo de lo recomendado (≈ 1000 mg).`);
+ if(c.p.id==='ferro'&&A.hierro<18)notes.push(`Hierro ${fmt(A.hierro,1)} mg/día: en anemia ferropénica conviene reforzarlo.`);
+ const td=v=>`<td class="n">${fmt(v)}</td>`,tr=(lab,o,cls)=>`<tr class="${cls||''}"><td>${lab}</td>${['kcal','hc','p','g','fibra','sodio','potasio'].map(k=>o[k]==null?'<td class="n">—</td>':td(o[k])).join('')}</tr>`;
+ const html=`<div class="blk"><h3>Comprobación nutricional del menú</h3><p class="hint">Calculada con tablas de composición (valores medios orientativos de BEDCA y USDA, alimentos en crudo)${composition.size?' y tu catálogo importado':''}. Criterio: media semanal dentro de ±50 kcal y ±3 puntos en cada macronutriente, y cada día dentro de ±10 % de energía.</p><div class="scroll"><table><thead><tr><th>Día</th><th class="n">kcal</th><th class="n">HC (g)</th><th class="n">Prot. (g)</th><th class="n">Grasas (g)</th><th class="n">Fibra (g)</th><th class="n">Na (mg)</th><th class="n">K (mg)</th></tr></thead><tbody>${rows.map(r=>tr(r.d.name,r.t)).join('')}${tr('<strong>Media</strong>',A,'avg')}${tr('Objetivo',{...AT,fibra:null,sodio:null,potasio:null},'tgt')}</tbody></table></div>
+ <p class="hint">Media diaria: HC ${fmt(pc(A,'hc',4),1)} % · proteínas ${fmt(pc(A,'p',4),1)} % (${fmt(A.p/c.pw,2)} g/kg) · grasas ${fmt(pc(A,'g',9),1)} % · fósforo ${fmt(A.fosforo)} mg · calcio ${fmt(A.calcio)} mg · hierro ${fmt(A.hierro,1)} mg.</p>
+ ${bad.length?`<div class="alert">Revisa antes de entregar: ${bad.slice(0,6).map(esc).join(' · ')}${bad.length>6?' …':''}</div>`:'<p class="ok">Cumple el criterio de energía y macronutrientes. No sustituye tu revisión clínica.</p>'}${notes.map(n=>`<div class="warnS">${esc(n)}</div>`).join('')}</div>`;
+ return {ok:!bad.length,bad,notes,A,AT,html}}
+function deliveryIssues(c,week){const issues=[];if(!menuCheck(c,week).ok)issues.push('Energía o macronutrientes fuera de los márgenes (±50 kcal y ±3 puntos de media; ±10 % por día).');if(week.some(d=>d.meals.some(m=>m.items.some(it=>it.ing.some(([t,,o])=>!okOpt(o||{t},c))))))issues.push('Ingrediente incompatible con las exclusiones.');return issues}
+
 let reviewSig=null;
 const menuSig=(c,week)=>JSON.stringify([c.p.id,c.sec.map(x=>x.id),c.al,c.fl,$('alergOtras').value,Math.round(c.kcal),week.map(d=>d.meals.map(m=>m.items.map(i=>i.ing.map(x=>x[0]+' '+x[1]))))]);
 function canDeliver(){if(!last||last.c.errs.length||deliveryIssues(last.c,last.week).length)return false;return reviewSig===menuSig(last.c,last.week)&&!!$('dietista').value.trim()}
@@ -1037,16 +1193,16 @@ function render(){
   </div>
   <p class="labNote">El % es la parte de las kcal del día que aporta cada nutriente; la barra no indica que falte.</p>
   <div class="labRow"><span>IMC</span><b>${fmt(c.imc,1)} <small>${imcCls(c.imc)}</small></b></div>
-  <div class="labRow"><span>Peso ideal</span><b>${fmt(c.pi,1)} kg</b></div>
+  <div class="labRow"><span>Peso saludable (IMC 18,5–24,9)</span><b>${fmt(18.5*c.T*c.T/1e4,1)}–${fmt(24.9*c.T*c.T/1e4,1)} kg</b></div>
   <div class="labRow"><span>Peso objetivo</span><b>${c.pObj>0?fmt(c.pObj,1)+' kg <small>IMC '+fmt(c.imcObj,1)+'</small>':'—'}</b></div>
   <div class="labRow"><span>GEB (${esc(c.pcN)})</span><b>${fmt(c.geb)} kcal</b></div>
  </div>
   ${c.errs.map(w=>`<div class="warnS err">${esc(w)}</div>`).join('')}${c.warns.map(w=>`<div class="warnS">${esc(w)}</div>`).join('')}`;
- $('iddsiBox').hidden=!c.fl.textura;
+ $('iddsiBox').hidden=!c.fl.textura;$('pesoPreL').hidden=!['e1','e2','e3'].includes($('estado').value);
 
  // objetivo
  const range=[18.5*(c.T/100)**2,24.9*(c.T/100)**2];
- $('objBox').innerHTML=`<div class="note"><strong>Peso ideal: ${fmt(c.pi,1)} kg</strong> (T − ${c.s==='M'?104:100}). Rango de normopeso para ${fmt(c.T)} cm: ${fmt(range[0],1)}–${fmt(range[1],1)} kg.${c.o!=='mant'&&c.pObj>0?`<br>Calculando con el peso objetivo salen <strong>${fmt(c.viaObj)} kcal</strong>; con el peso actual ${c.o==='perder'?'−':'+'} ${$('ritmo').value} kcal salen <strong>${fmt(c.viaDef)} kcal</strong>. Ahora se usa: ${c.mode==='obj'?'peso objetivo':'peso actual ± kcal'}.${isFinite(c.weeks)?` A ${String(+$('ritmo').value/1000).replace('.',',')} kg/semana tardaría unas ${fmt(c.weeks)} semanas (estimación orientativa: el ritmo real varía).`:''}`:''}</div>`;
+ $('objBox').innerHTML=`<div class="note"><strong>Peso de referencia: ${fmt(c.pi,1)} kg</strong> (IMC 22). Rango de normopeso para ${fmt(c.T)} cm: ${fmt(range[0],1)}–${fmt(range[1],1)} kg.${c.o!=='mant'&&c.pObj>0?`<br>Calculando con el peso objetivo salen <strong>${fmt(c.viaObj)} kcal</strong>; con el peso actual ${c.o==='perder'?'−':'+'} ${$('ritmo').value} kcal salen <strong>${fmt(c.viaDef)} kcal</strong>. Ahora se usa: ${c.mode==='obj'?'peso objetivo':'peso actual ± kcal'}.${isFinite(c.weeks)?` A ${String(+$('ritmo').value/1000).replace('.',',')} kg/semana tardaría unas ${fmt(c.weeks)} semanas (estimación orientativa: el ritmo real varía).`:''}`:''}</div>`;
 
  $('progBox').innerHTML=progHtml(c);$('exOtroBox').hidden=$('exTipo').value!=='otro';
  $('exBox').innerHTML=c.exD.length?`<div class="note"><strong>${c.exD.length} ${c.exD.length>1?'días':'día'} de ${esc(c.ext[1].toLowerCase())}, ${fmt(c.exMin)} min:</strong> esos días suma <strong>+${fmt(c.exK)} kcal</strong> → ${fmt(c.kcal+c.exK)} kcal. El resto de días, ${fmt(c.kcal)} kcal. Se calcula como (MET ${String(c.ext[2]).replace('.',',')} − 1) × ${fmt(c.P,1)} kg × ${fmt(c.exMin/60,2)} h. En el menú esos días llevan una toma extra.${c.FAv>=(c.s==='M'?1.6:1.7)?' <br>Ojo: si la actividad física de la hoja 1 ya cuenta este ejercicio, ponla en ligera para no sumarlo dos veces.':''}</div>`:'<p class="hint">Sin días de ejercicio marcados.</p>';
@@ -1060,7 +1216,7 @@ function render(){
  $('res').innerHTML=`
  <div class="blk"><h3>Valoración</h3><table class="stack"><thead><tr><th>Parámetro</th><th class="n">Resultado</th><th>Interpretación</th></tr></thead><tbody>
   <tr><td>IMC</td><td class="n">${fmt(c.imc,1)}</td><td>${fmt(c.P,1)} / ${fmt(c.T/100,2)}² → ${imcCls(c.imc)}</td></tr>
-  <tr><td>Peso ideal</td><td class="n">${fmt(c.pi,1)} kg</td><td>T − ${c.s==='M'?104:100} · % peso ideal ${fmt(ppi,1)} % (${ppiCls})</td></tr>
+  <tr><td>Peso de referencia</td><td class="n">${fmt(c.pi,1)} kg</td><td>IMC 22 · % del peso de referencia ${fmt(ppi,1)} % (${ppiCls})</td></tr>
   <tr><td>Peso ajustado</td><td class="n">${fmt(c.ajust,1)} kg</td><td>PI + 0,25 × (PA − PI)</td></tr>
   ${c.pObj>0?`<tr><td>Peso objetivo</td><td class="n">${fmt(c.pObj,1)} kg</td><td>IMC ${fmt(c.imcObj,1)} (${imcCls(c.imcObj)})</td></tr>`:''}${extra}</tbody></table></div>
  <div class="blk"><h3>Gasto energético</h3><div class="rows">
@@ -1079,7 +1235,7 @@ function render(){
   <p class="hint">Con los intercambios: HC ${fmt(ex.tot.hc)} g (${d.hc>=0?'+':''}${fmt(d.hc)}), proteínas ${fmt(ex.tot.p)} g (${d.p>=0?'+':''}${fmt(d.p)}), grasas ${fmt(ex.tot.g)} g (${d.g>=0?'+':''}${fmt(d.g)}).${c.p.id==='diabetes'?` Raciones de HC: ${fmt(m.hc.g/10,1)} al día.`:''}</p>
   ${d.p>Math.max(8,m.p.g*.15)?'<div class="alert">Con tan poca proteína, lácteos, verduras y farináceos ya se pasan del objetivo. Usa productos aproteicos y más grasa para cubrir la energía.</div>':''}</div>
  <div class="blk"><h3>Pauta: ${esc(c.p.n)}</h3><ul>${c.p.obj.map(x=>`<li>${x}</li>`).join('')}</ul>
-  <table class="stack"><thead><tr><th>Aspecto</th><th>Recomendación</th></tr></thead><tbody>${c.p.pauta.map(([a,b])=>`<tr><td><strong>${a}</strong></td><td>${b}</td></tr>`).join('')}</tbody></table>
+  <table class="stack"><thead><tr><th>Aspecto</th><th>Recomendación</th></tr></thead><tbody>${c.p.pauta.concat(c.old?[['Personas mayores (65 años o más)','Proteínas de 1,0–1,2 g/kg repartidas en las comidas; asegurar calcio, vitamina D y B12; beber 1,5–2 L al día aunque no haya sed; vigilar el apetito, la masticación y la textura.']]:[]).map(([a,b])=>`<tr><td><strong>${a}</strong></td><td>${b}</td></tr>`).join('')}</tbody></table>
   <div class="two"><div><h4 class="ok">Recomendados</h4><ul>${c.p.si.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h4 class="bad">Evitar o limitar</h4><ul>${c.p.no.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
   ${c.fl.textura?`<p class="note">Textura: alimentos IDDSI ${c.iddsi} (${({3:'licuado',4:'triturado',5:'picado y húmedo',6:'suave y tamaño bocado',7:'fácil masticación'})[c.iddsi]}), líquidos IDDSI ${$('iddsiL').value}.</p>`:''}
   ${$('estado').value?`<div class="alert">Embarazo o lactancia: carne, pescado y huevo bien cocinados; lácteos pasteurizados; lavar bien frutas y verduras (toxoplasma, listeria). Evitar pez espada, atún rojo, tiburón y lucio (mercurio). Nada de alcohol. Ácido fólico y yodo; hierro y B12 según analítica.</div>`:''}</div>
@@ -1093,7 +1249,7 @@ function render(){
   const fin=dateRange();
   $('menu').innerHTML=`<div class="tools"><button class="btn s" type="button" id="bOtro">Otro menú</button><span class="hint">Cambia todos los platos por otros con las mismas cantidades. Para cambiar solo uno, tócalo.</span></div>
   <div class="note">Plan de ${fmt(c.kcal)} kcal/día${c.exK?` (${fmt(c.kcal+c.exK)} los días de ejercicio)`:''} · válido ${fin}. Pesos en crudo y limpios, salvo cuando pone cocido. ${alTags?'Alergias: '+alTags:''} ${disTags?'Exclusiones declaradas: '+disTags:''}</div>
-  <p class="hint weekHint">Desliza a los lados para ver toda la semana.</p><div class="week" tabindex="0" aria-label="Menú de la semana">${week.map((dy,di)=>`<div class="day"><h4>${dy.name}${dy.ex?' <span class="tag">ejercicio</span>':''}</h4>${dy.meals.map(ml=>`<div class="meal"><h5><span>${ml.nm}</span><span>${fmt(mk(c,ml))} kcal</span></h5>${ml.items.map((it,ii)=>it.d?`<button type="button" class="dish" data-r="${di}|${dy.meals.indexOf(ml)}|${ii}">${esc(it.t)}<small>${it.ing.map(i=>esc(lineOf(i))).join(' · ')}</small></button>`:`<div class="dish plain">${esc(it.t)}<small>${it.ing.map(i=>esc(norm(it.t)===norm(i[0])||it.oil?i[1]:lineOf(i))).join(' · ')}</small></div>`).join('')}</div>`).join('')}</div>`).join('')}</div>
+  <p class="hint weekHint">Desliza a los lados para ver toda la semana.</p><div class="week" tabindex="0" aria-label="Menú de la semana">${week.map((dy,di)=>`<div class="day"><h4>${dy.name}${dy.ex?' <span class="tag">ejercicio</span>':''}</h4>${dy.meals.map(ml=>`<div class="meal"><h5><span>${ml.nm}</span><span>${fmt(mealTot(ml).kcal)} kcal${isDiab(c)?` · ${fmt(racHC(ml),1)} rac. HC`:''}</span></h5>${ml.items.map((it,ii)=>it.d?`<button type="button" class="dish" data-r="${di}|${dy.meals.indexOf(ml)}|${ii}">${esc(it.t)}<small>${it.ing.map(i=>esc(lineOf(i))).join(' · ')}</small></button>`:`<div class="dish plain">${esc(it.t)}<small>${it.ing.map(i=>esc(norm(it.t)===norm(i[0])||it.oil?i[1]:lineOf(i))).join(' · ')}</small></div>`).join('')}</div>`).join('')}</div>`).join('')}</div>
   <div id="recipe"></div><div class="tools"><button type="button" class="btn s" id="bEditPortion">Editar cantidades y sustituir alimentos</button></div><div class="blk" id="portionEditor" hidden></div>
   ${chk.html}${compositionPanel()}
   <div class="blk"><h3>Lista de la compra semanal</h3><ul class="shop">${shopping(week).map(([t,v])=>`<li>${esc(cap(t))}: ${esc(v)}</li>`).join('')}</ul></div>
@@ -1132,7 +1288,7 @@ async function makePdf(){
  doc.setFontSize(13);doc.setFont('helvetica','normal');doc.text(pdfTxt(`${name} · ${dateRange()}`),14,34);if(diet)doc.text(pdfTxt(`Dietista: ${diet}`),14,42);
  doc.setTextColor(13,42,48);let y=64;
  const line=(t,b)=>{doc.setFont('helvetica',b?'bold':'normal');const L=doc.splitTextToSize(pdfTxt(t),W-28);if(y+L.length*5>285){doc.addPage();y=18}doc.text(L,14,y);y+=L.length*5+1};
- doc.setFontSize(11);line(`Plan revisado por ${$('dietista').value.trim()} el ${new Date().toLocaleDateString('es-ES')}. Cantidades calculadas por intercambios (aproximadas).`);if(c.prog.on)line(`Fase ${c.prog.fase} de ${c.prog.N} del cambio progresivo: ${fmt(c.kcal)} kcal/día. Iremos ajustando poco a poco hasta ${fmt(c.prog.T)} kcal/día en las próximas revisiones.`);doc.setFontSize(16);line('Tu plan en números',1);doc.setFontSize(11);
+ doc.setFontSize(11);line(`Plan revisado por ${$('dietista').value.trim()} el ${new Date().toLocaleDateString('es-ES')}. Cantidades calculadas por intercambios y ajustadas con tablas de composición (valores medios orientativos).`);line('Este plan es individual. Si tienes una enfermedad, síguelo bajo la prescripción y la supervisión de tu profesional sanitario.');if(isDiab(c))line('Junto a cada comida del menú verás las raciones de hidratos de carbono (1 ración = 10 g).');if(c.prog.on)line(`Fase ${c.prog.fase} de ${c.prog.N} del cambio progresivo: ${fmt(c.kcal)} kcal/día. Iremos ajustando poco a poco hasta ${fmt(c.prog.T)} kcal/día en las próximas revisiones.`);doc.setFontSize(16);line('Tu plan en números',1);doc.setFontSize(11);
  doc.autoTable({startY:y,theme:'grid',headStyles:{fillColor:T},styles:{fontSize:10},margin:{left:14,right:14},
   head:[['Energía','Hidratos','Proteínas','Grasas','Agua']],body:[[`${fmt(c.kcal)} kcal/día`,`${fmt(m.hc.g)} g (${fmt(m.hc.pct)} %)`,`${fmt(m.p.g)} g (${fmt(m.p.pct)} %)`,`${fmt(m.g.g)} g (${fmt(m.g.pct)} %)`,`${fmt(c.liq/1000,1)} L/día`]]});
  y=doc.lastAutoTable.finalY+8;
@@ -1145,12 +1301,12 @@ async function makePdf(){
  if(disL.length)line('Alimentos que no se incluyen: '+disL.join(', '));
  const flg=FLAGS.filter(f=>c.fl[f.id]).map(f=>f.n);if(flg.length)line('Características de la dieta: '+flg.join(', '));
  y+=2;doc.setFontSize(14);line('Cómo seguir el plan',1);doc.setFontSize(11);
- ['Repite este menú semanal durante 4 semanas, hasta tu próxima consulta. Puedes cambiar un día por otro de la misma semana.','Los pesos son por persona, en crudo y limpios (sin piel, huesos ni espinas). En arroz, pasta, cuscús, quinoa y legumbres se indica también el peso aproximado ya cocido.','Utiliza los ingredientes y las cantidades indicados. El aceite es el asignado a cada comida, para cocinar y aliñar.','Cocina sin sal añadida o con muy poca. Puedes dar sabor con hierbas, especias, ajo o limón, siempre que no te sienten mal ni tengas alergia.','Bebe agua a lo largo del día. Evita refrescos, zumos y alcohol.'].concat(c.p.si.map(x=>'Recomendado: '+x)).concat(c.p.no.map(x=>'Evitar: '+x)).forEach(t=>line('• '+t));
+ ['Repite este menú semanal durante 4 semanas, hasta tu próxima consulta. Puedes cambiar un día por otro de la misma semana.','Los pesos son por persona, en crudo y limpios (sin piel, huesos ni espinas). En arroz, pasta, cuscús, quinoa y legumbres se indica también el peso aproximado ya cocido.','Utiliza los ingredientes y las cantidades indicados. El aceite es el asignado a cada comida, para cocinar y aliñar.','Cocina sin sal añadida o con muy poca. Puedes dar sabor con hierbas, especias, ajo o limón, siempre que no te sienten mal ni tengas alergia.','Bebe agua a lo largo del día. Evita refrescos, zumos y alcohol.'].concat(c.old?['Reparte la proteína entre todas las comidas, bebe 1,5–2 L de agua al día aunque no tengas sed y toma al sol unos minutos (vitamina D) si te lo permiten.']:[]).concat(c.p.si.map(x=>'Recomendado: '+x)).concat(c.p.no.map(x=>'Evitar: '+x)).forEach(t=>line('• '+t));
  if(c.exK){y+=2;doc.setFontSize(14);line('Días de ejercicio',1);doc.setFontSize(11);line(`• ${c.exD.map(i=>DAYS[i]).join(', ')}: ${c.ext[1].toLowerCase()}, ${fmt(c.exMin)} minutos. Esos días comes ${fmt(c.kcal+c.exK)} kcal (+${fmt(c.exK)}).`);line('• Toma el "Extra por el ejercicio" 1–2 horas antes de entrenar o justo al terminar. Bebe agua antes, durante y después.')}
  // menú semanal
  doc.addPage('a4','landscape');doc.setFillColor(...T);doc.rect(0,0,297,16,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(pdfTxt(`Menú semanal · se repite las 4 semanas · ${fmt(c.kcal)} kcal/día`),12,11);doc.setTextColor(13,42,48);
  const rmap=new Map(recipes(week).map((r,i)=>[r.key,i+1]));
- const cell=(d,nm)=>{const ml=d.meals.find(x=>x.nm===nm);return ml?ml.items.filter(i=>!i.oil).map(i=>pdfTxt(i.t+(rmap.has(recipeKey(i))?` (R${rmap.get(recipeKey(i))})`:''))).join('\n'):'-'};
+ const cell=(d,nm)=>{const ml=d.meals.find(x=>x.nm===nm);return ml?ml.items.filter(i=>!i.oil).map(i=>pdfTxt(i.t+(rmap.has(recipeKey(i))?` (R${rmap.get(recipeKey(i))})`:''))).join('\n')+(isDiab(c)?pdfTxt(`\n[${fmt(racHC(ml),1)} raciones de HC]`):''):'-'};
  const rowsN=meals.map(x=>x.nm);if(c.exK){const i=rowsN.indexOf('Merienda');rowsN.splice(i>=0?i+1:rowsN.length,0,'Extra por el ejercicio')}
  const body=rowsN.map(nm=>[nm==='Extra por el ejercicio'?'Extra ejercicio':nm].concat(week.map(d=>cell(d,nm))));
  doc.autoTable({startY:20,theme:'grid',head:[[''].concat(week.map(d=>d.name+(d.ex?' *':'')))],body,styles:{fontSize:7.5,cellPadding:1.8,valign:'top',overflow:'linebreak'},headStyles:{fillColor:T,fontSize:9},columnStyles:{0:{fontStyle:'bold',cellWidth:22,fillColor:[224,241,243]}},margin:{left:8,right:8}});
@@ -1158,7 +1314,7 @@ async function makePdf(){
  // cantidades
  doc.addPage('a4','portrait');y=18;doc.setFontSize(16);line('Cantidades por comida',1);doc.setFontSize(9.5);
  doc.autoTable({startY:y,theme:'striped',headStyles:{fillColor:T},styles:{fontSize:8.5,cellPadding:1.6},margin:{left:14,right:14},head:[['Día','Comida','Alimentos y cantidades']],
-  body:week.flatMap(d=>d.meals.map((ml,i)=>[i?'':d.name,ml.nm,pdfTxt(ml.items.map(it=>`${it.t}${rmap.has(recipeKey(it))?` (R${rmap.get(recipeKey(it))})`:''}: ${it.ing.map(x=>it.oil?x[1]:lineOf(x)).join(', ')}`).join('\n'))]))});
+  body:week.flatMap(d=>d.meals.map((ml,i)=>[i?'':d.name,ml.nm+(isDiab(c)?pdfTxt(` (${fmt(racHC(ml),1)} rac. HC)`):''),pdfTxt(ml.items.map(it=>`${it.t}${rmap.has(recipeKey(it))?` (R${rmap.get(recipeKey(it))})`:''}: ${it.ing.map(x=>it.oil?x[1]:lineOf(x)).join(', ')}`).join('\n'))]))});
  // recetas
  doc.addPage();y=18;doc.setFontSize(16);line('Recetas: cómo preparar cada plato',1);doc.setFontSize(10);line('Cantidades por comida en la página anterior. Usa únicamente los ingredientes enumerados y el aceite asignado, si figura.');y+=2;
  recipes(week).forEach((r,ri)=>{if(y>250){doc.addPage();y=18}doc.setFillColor(255,240,228);doc.rect(12,y-4.5,186,7,'F');doc.setFontSize(12);line(`R${ri+1}. ${r.t}`,1);doc.setFontSize(10);line('Ingredientes: '+r.ing);r.st.forEach((s,i)=>line(`${i+1}. ${s}`));y+=3});
@@ -1268,7 +1424,7 @@ $('bVisit').onclick=()=>{const f=$('vFecha').value,p=num('vPeso')||num('peso');i
  $('peso').value=String(p);setFlagsFromPat();['vPeso','vCin','vGrasa','vAdh','vNotas'].forEach(k=>$(k).value='');render();renderProg();autoSave();offerUndo((editing?'Revisión corregida.':'Revisión añadida: peso actualizado y dieta recalculada.')+(newMenu?' El plan nuevo ya tiene platos distintos al anterior.':''),prev)};
 
 /* ---------- Pacientes: cada dietista ve solo los suyos ---------- */
-const FIELDS=['ingHab','progPct','progFase','nombre','sexo','edad','peso','talla','pesoHab','estado','inicio','cintura','cadera','pTri','pBic','pSub','pSup','pesoObj','metodo','ritmo','kcalMan','formula','pesoMode','fag','tomas','pMode','pVal','gPct','pat','alergOtras','dislikeOtros','exTipo','exOtro','exMet','exMin','iddsi','iddsiL'];
+const FIELDS=['pesoPre','ayunoDias','realiRiesgo','ingHab','progPct','progFase','nombre','sexo','edad','peso','talla','pesoHab','estado','inicio','cintura','cadera','pTri','pBic','pSub','pSup','pesoObj','metodo','ritmo','kcalMan','formula','pesoMode','fag','tomas','pMode','pVal','gPct','pat','alergOtras','dislikeOtros','exTipo','exOtro','exMet','exMin','iddsi','iddsiL'];
 let col=null,rows=[],curId=null,curVersion=null;
 const downloadBlob=(blob,file)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 const msg=t=>{$('saveMsg').textContent=t};
