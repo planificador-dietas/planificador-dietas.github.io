@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Mi plan de alimentación</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --paper:light-dark(#f4f6f3,#101614);--panel:light-dark(#ffffff,#161e1b);--ink:light-dark(#17211e,#e7ece9);--mute:light-dark(#58665f,#a3b0a9);
+ --line:light-dark(#d5dcd6,#2b3632);--sage:light-dark(#2f5a49,#7fb39b);--sage2:light-dark(#e4eee8,#1d2b25);--pr:light-dark(#a8473c,#e08a7f);--gold:#c3922e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "Public Sans",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 96px}
+h1{font-size:28px;line-height:1.15;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:20px;margin:24px 0 10px;font-weight:700}
+h3{font-size:16px;margin:0 0 6px;font-weight:700}
+.sub{color:var(--mute);margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--sage);background:var(--sage);color:#fff;font-weight:700;cursor:pointer}
+.btn.s{background:transparent;color:var(--sage)}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:grid;gap:4px;font-weight:600;font-size:15px;margin:10px 0}
+input,select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{min-height:1.5em;color:var(--mute);font-size:15px}
+.msg.err{color:var(--pr)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.top .btn{min-height:38px;padding:0 12px;font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{background:none;border:0;min-height:58px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--sage);box-shadow:inset 0 3px 0 var(--sage)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 16px}
+.week button{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:56px;cursor:pointer;display:grid;place-items:center;line-height:1.1;padding:6px 0}
+.week button b{font-size:16px}
+.week button small{font-size:11px;color:var(--mute)}
+.week button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.week button[aria-pressed="true"] small{color:#fff;opacity:.85}
+.week button.today:not([aria-pressed="true"]){border-color:var(--sage);border-width:2px}
+.meal{border-top:1px solid var(--line);padding:14px 0}
+.meal:first-of-type{border-top:0;padding-top:4px}
+.meal h3{color:var(--sage);font-size:14px;letter-spacing:.02em}
+.dish{margin:6px 0 10px}
+.dish p{margin:0;font-weight:600}
+.dish ul{margin:4px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+.rec{background:none;border:0;padding:0;color:var(--sage);font-weight:700;text-decoration:underline;cursor:pointer;font-size:15px;margin-top:4px}
+.recipe{background:var(--sage2);border-radius:10px;padding:12px 14px;margin-top:8px;font-size:15px}
+.recipe ol{margin:6px 0 0;padding-left:20px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.shop{list-style:none;margin:0;padding:0}
+.shop li{border-bottom:1px solid var(--line)}
+.shop label{display:flex;gap:12px;align-items:center;font-weight:500;margin:0;min-height:52px;cursor:pointer}
+.shop input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--sage)}
+.shop li.done span{text-decoration:line-through;color:var(--mute)}
+.tips{margin:0;padding-left:20px}.tips li{margin:6px 0}
+.chart{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.del{background:none;border:0;color:var(--pr);font-weight:700;cursor:pointer;min-height:40px}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:6px 0 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.week button,nav.tabs button{transition:background .15s,color .15s}}
+</style>
+<script src="config.js"></script>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
+<script src="lib/firebase-app-check-compat.js"></script>
+</head>
+<body>
+<main class="wrap">
+
+ <section id="vLoad"><p class="sub">Cargando…</p></section>
+
+ <section id="vLogin" hidden>
+  <h1>Tu plan de alimentación</h1>
+  <p class="sub">Entra o crea tu cuenta para ver el plan que te ha preparado tu dietista.</p>
+  <div class="card" style="margin-top:18px">
+   <button class="btn" type="button" id="bGoogle" style="width:100%">Entrar con Google</button>
+   <p class="sub" style="text-align:center;margin:14px 0 4px">o con tu correo</p>
+   <form id="fLogin">
+    <label>Correo<input id="lEmail" type="email" autocomplete="email" required></label>
+    <label>Contraseña<input id="lPass" type="password" autocomplete="current-password" minlength="10" required></label>
+    <p class="sub" style="font-size:14px">Si es tu primera vez, pulsa «Crear cuenta». La contraseña necesita 10 caracteres o más, con mayúsculas, minúsculas y números.</p>
+    <div class="row"><button class="btn" type="submit">Entrar</button><button class="btn s" type="button" id="bSignup">Crear cuenta</button><button class="btn s" type="button" id="bReset">He olvidado la contraseña</button></div>
+   </form>
+   <p class="msg" id="lMsg" role="status"></p>
+  </div>
+ </section>
+
+ <section id="vVerify" hidden>
+  <h1>Confirma tu correo</h1>
+  <div class="card" style="margin-top:18px">
+   <p>Te hemos enviado un correo a <strong id="vMail"></strong>. Abre el enlace que contiene y vuelve aquí. Mira también en la carpeta de spam.</p>
+   <div class="row"><button class="btn" type="button" id="bVerified">Ya lo he confirmado</button><button class="btn s" type="button" id="bResend">Reenviar el correo</button><button class="btn s" type="button" id="bOut2">Salir</button></div>
+   <p class="msg" id="vMsg" role="status"></p>
+  </div>
+ </section>
+
+ <section id="vEmpty" hidden>
+  <div class="top"><div><h1>Todavía no hay ningún plan</h1><p class="sub" id="eWho"></p></div><button class="btn s" type="button" id="bOut3">Salir</button></div>
+  <div class="card"><p id="eMsg">Abre el enlace que te ha enviado tu dietista para ver tu plan. Si ya lo has abierto con otra cuenta, sal y entra con esa.</p></div>
+ </section>
+
+ <section id="vApp" hidden>
+  <div class="top">
+   <div><h1 id="hHola">Hola</h1><p class="sub" id="hSub"></p></div>
+   <button class="btn s" type="button" id="bOut">Salir</button>
+  </div>
+  <label id="pickL" hidden>Plan<select id="pick"></select></label>
+
+  <div id="tMenu">
+   <div class="week" id="week" role="group" aria-label="Día de la semana"></div>
+   <div class="card" id="day"></div>
+  </div>
+
+  <div id="tCompra" hidden>
+   <h2 style="margin-top:0">Lista de la compra</h2>
+   <p class="sub">Cantidades para una semana. Marca lo que ya tienes.</p>
+   <div class="card" style="margin-top:12px;padding-top:4px;padding-bottom:4px"><ul class="shop" id="shop"></ul></div>
+   <button class="btn s" type="button" id="bShopClear" style="margin-top:12px">Desmarcar todo</button>
+  </div>
+
+  <div id="tConsejos" hidden>
+   <h2 style="margin-top:0">Cómo seguir el plan</h2>
+   <div class="card"><ul class="tips" id="tips"></ul></div>
+  </div>
+
+  <div id="tPeso" hidden>
+   <h2 style="margin-top:0">Mi peso</h2>
+   <div class="card" id="pChart"></div>
+   <h2>Apuntar mi peso</h2>
+   <form class="card" id="fPeso">
+    <div class="row" style="align-items:end">
+     <label style="flex:1 1 140px;margin:0">Fecha<input id="pF" type="date" required></label>
+     <label style="flex:1 1 120px;margin:0">Peso (kg)<input id="pP" type="number" inputmode="decimal" step="0.1" min="25" max="350" required></label>
+    </div>
+    <label>Nota para tu dietista (opcional)<input id="pN" maxlength="200" placeholder="Ej.: esta semana me ha costado la cena"></label>
+    <button class="btn" type="submit">Guardar</button>
+    <p class="msg" id="pMsg" role="status"></p>
+   </form>
+   <div id="pList"></div>
+  </div>
+
+  <p class="sub" style="font-size:13px;margin-top:28px">Este plan es individual y lo ha preparado tu dietista. Si tienes una enfermedad, síguelo bajo la supervisión de tu profesional sanitario.</p>
+ </section>
+
+ <section id="vErr" hidden>
+  <h1>Algo no ha ido bien</h1>
+  <div class="card" style="margin-top:18px"><p id="errMsg"></p><button class="btn s" type="button" id="bOut4">Salir</button></div>
+ </section>
+
+</main>
+<nav class="tabs" id="tabs" hidden role="tablist" aria-label="Secciones">
+ <button type="button" role="tab" data-t="tMenu" aria-selected="true">Menú</button>
+ <button type="button" role="tab" data-t="tCompra" aria-selected="false">Compra</button>
+ <button type="button" role="tab" data-t="tConsejos" aria-selected="false">Consejos</button>
+ <button type="button" role="tab" data-t="tPeso" aria-selected="false">Mi peso</button>
+</nav>
+<script src="paciente.js"></script>
+</body>
+</html>

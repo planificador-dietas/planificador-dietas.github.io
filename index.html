@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-vkVVIKoNzTqO3/WIJnJm1CKyvjjg1WJbwjx+YDFwpxM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wm1mVBPQhzqWYo+lQSVVrjxFuw62Lco7G/Iw1thCwWQ=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-p7chnM4eXbdiKMLku6R9svpw4o1gXmen4rNeAVAt3ek=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://www.google.com; frame-src https://planificador-dietas-28d8c.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -360,6 +360,7 @@ details.more[open]>div{display:grid;gap:12px;margin-top:8px}
    <div class="tools"><button class="btn t" type="button" id="bIng">Añadir alimento</button><span id="iMsg" class="hint" role="status"></span></div>
    <div id="ingRes"></div>
   </div>
+  <div class="blk" id="portalBlk"><h3>Acceso del paciente</h3><div id="portalRes"></div></div>
   <div class="blk" id="labBlk"><h3>Analíticas</h3>
    <p class="hint">Rellena solo los valores que tengas. Los rangos son orientativos: manda el informe del laboratorio.</p>
    <label>Fecha de la analítica<input id="labFecha" type="date"></label>
@@ -1455,7 +1456,7 @@ function savePlan(quiet){if(!canDeliver())return;const {c,week}=last,m=c.macro,d
  const p={f,kcal:Math.round(c.kcal),exK:c.exK,fase:c.prog.on?c.prog.fase:0,N:c.prog.on?c.prog.N:0,kObj:Math.round(c.prog.T),kS:c.prog.on?Math.round(c.prog.S):0,o:c.o,hc:Math.round(m.hc.g),pr:Math.round(m.p.g),gr:Math.round(m.g.g),pat:c.p.n,peso:c.P,seed,swaps:{...swaps},portionEdits:{...portionEdits},menu:week.map(d=>({n:d.name,ex:!!d.ex,m:d.meals.map(x=>({n:x.nm,i:x.items.map(i=>i.t+' ('+i.ing.map(lineOf).join(' · ')+')')}))}))};
  planes=planes.filter(x=>x.f!==f);planes.push(p);planes.sort((a,b)=>a.f.localeCompare(b.f));
  const t=curId?'Plan guardado en el historial del paciente.':'Plan guardado. Guarda también el paciente para no perderlo.';
- if($('pdfMsg')&&!quiet)$('pdfMsg').textContent=t;autoSave();renderProg()}
+ if($('pdfMsg')&&!quiet)$('pdfMsg').textContent=t;autoSave();renderProg();if(portalTok)portalUpdate(true).then(ok=>{if(ok&&$('pdfMsg'))$('pdfMsg').textContent+=' Portal del paciente actualizado.'})}
 function compareHtml(c){if(visits.length<2)return '';const Tm=c.T/100,cols=[['Primera consulta',visits[0]],visits.length>2?['Revisión anterior',visits[visits.length-2]]:null,['Última revisión',visits[visits.length-1]]].filter(Boolean);
  const v1=visits[0],vl=visits[visits.length-1];
  const dif=(a,b,d=1,u='')=>a!=null&&b!=null&&isFinite(a)&&isFinite(b)?`<span class="${b-a<0?'ok':'bad'}">${b-a>0?'+':''}${fmt(b-a,d)}${u}</span>`:'';
@@ -1534,7 +1535,42 @@ $('bLab').onclick=()=>{const f=$('labFecha').value,v={};LAB.forEach(([k])=>{cons
  if(!isYmd(f)||!Object.keys(v).length){$('labMsg').textContent='Pon la fecha y al menos un valor.';return}
  const ex=labs.find(l=>l.f===f);if(ex)Object.assign(ex.v,v);else{labs.push({f,v});labs.sort((a,b)=>a.f.localeCompare(b.f))}
  LAB.forEach(([k])=>$('lab_'+k).value='');$('labMsg').textContent=`Analítica del ${fdate(f)} ${ex?'actualizada':'añadida'}.`;renderLabs();segSave()};
-function renderProg(){renderIng();renderLabs();renderProg0();const box=$('prog'),h=nextPlanHtml();if(!h)return;box.insertAdjacentHTML('afterbegin',h);
+/* ---------- Portal del paciente ---------- */
+let portalTok=null,portalBusy=false;
+const portalOn=()=>{try{return Store.mode==='cloud'&&!!Store.fs&&!!Store.uid}catch(e){return false}};
+const portalUrl=t=>location.origin+location.pathname.replace(/[^/]*$/,'')+'paciente.html#t='+t;
+const portalRef=t=>Store.fs.collection('portal').doc(t);
+function portalTips(c){return ['Repite este menú semanal hasta tu próxima consulta. Puedes cambiar un día por otro de la misma semana.','Los pesos son por persona, en crudo y limpios (sin piel, huesos ni espinas). En arroz, pasta, cuscús, quinoa y legumbres se indica también el peso aproximado ya cocido.','Utiliza los ingredientes y las cantidades indicados. El aceite es el asignado a cada comida, para cocinar y aliñar.','Cocina sin sal añadida o con muy poca. Puedes dar sabor con hierbas, especias, ajo o limón, siempre que no te sienten mal ni tengas alergia.','Bebe agua a lo largo del día. Evita refrescos, zumos y alcohol.'].concat(c.old?['Reparte la proteína entre todas las comidas, bebe 1,5–2 L de agua al día aunque no tengas sed y toma al sol unos minutos (vitamina D) si te lo permiten.']:[]).concat(c.exK?[`Días de ejercicio (${c.exD.map(i=>DAYS[i]).join(', ')}): toma el «Extra por el ejercicio» 1–2 horas antes de entrenar o justo al terminar.`]:[]).concat(c.p.si.map(x=>'Recomendado: '+x)).concat(c.p.no.map(x=>'Evitar: '+x)).slice(0,40)}
+function portalData(){const {c,week}=last,rec=recipes(week),rmap=new Map(rec.map((r,i)=>[r.key,i]));
+ return {nombre:($('nombre').value.trim().split(/\s+/)[0]||'').slice(0,40),dietista:$('dietista').value.trim().slice(0,80),consulta:$('consulta').value.trim().slice(0,80),periodo:dateRange().slice(0,80),actualizado:ymdOf(new Date()),
+  menu:week.map(d=>({n:d.name,ex:!!d.ex,m:d.meals.map(ml=>({n:ml.nm,i:ml.items.map(it=>({t:it.t.slice(0,200),q:it.libre?[]:it.ing.filter(i=>i[2]).map(i=>lineOf(i).slice(0,200)),r:rmap.has(recipeKey(it))?rmap.get(recipeKey(it)):-1}))}))})),
+  recetas:rec.slice(0,60).map(r=>({t:r.t.slice(0,200),ing:String(r.ing).slice(0,1500),st:r.st.map(x=>String(x).slice(0,800))})),
+  compra:shopping(week).slice(0,200).map(([t,v])=>({t:cap(t).slice(0,120),v:String(v).slice(0,120)})),
+  consejos:portalTips(c),evol:visits.slice(-500).map(v=>({f:v.f,p:v.p})),pesoObj:c.pObj>0?Math.round(c.pObj*10)/10:null}}
+const portalMsg=t=>{const m=$('portalMsg');if(m)m.textContent=t};
+async function portalInvite(){if(portalBusy)return;if(!portalOn()){portalMsg('Para invitar al paciente tienes que entrar con tu cuenta.');return}if(!curId){portalMsg('Guarda primero el paciente.');return}
+ if(!canDeliver()){portalMsg('Antes, revisa el menú en la hoja Menú y marca la casilla «He revisado este menú».');return}
+ portalBusy=true;portalMsg('Creando la invitación…');try{const a=new Uint8Array(30);crypto.getRandomValues(a);const tok=[...a].map(b=>(b%36).toString(36)).join('')+Date.now().toString(36);
+  await portalRef(tok).set({owner:Store.uid,patientUid:null,patientEmail:null,...portalData()});portalTok=tok;autoSave();await renderPortal();portalMsg('Invitación creada. Envía el enlace al paciente.')}catch(e){portalMsg('No se pudo crear la invitación. Revisa la conexión.')}finally{portalBusy=false}}
+async function portalUpdate(quiet){if(!portalTok||!portalOn()||!last||!canDeliver())return false;try{await portalRef(portalTok).update(portalData());if(!quiet)portalMsg('Portal actualizado con el menú actual.');return true}catch(e){if(!quiet)portalMsg('No se pudo actualizar el portal.');return false}}
+async function portalRevoke(){if(!portalTok||!portalOn())return;const b=$('bPortalDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(b){b.dataset.c='';b.textContent='Quitar el acceso'}},4000);return}
+ try{const ref=portalRef(portalTok),ps=await ref.collection('pesos').get();await Promise.all(ps.docs.map(d=>d.ref.delete()));await ref.delete()}catch(e){}portalTok=null;autoSave();await renderPortal();portalMsg('Acceso quitado: el enlace ya no funciona.')}
+async function renderPortal(){const box=$('portalRes');if(!box)return;
+ if(!portalOn()){box.innerHTML='<p class="hint">Con tu cuenta puedes invitar al paciente a ver su plan desde el móvil: menú, recetas, lista de la compra, consejos y su peso. No verá tus notas, las analíticas ni el cribado.</p>';return}
+ if(!portalTok){box.innerHTML=`<p class="hint">Invita al paciente a ver su plan desde el móvil: menú de la semana, recetas, lista de la compra, consejos y la evolución de su peso. También podrá apuntar su peso desde casa. No verá tus notas, las analíticas, el cribado ni el registro de ingesta.</p><div class="tools"><button class="btn t" type="button" id="bPortalNew">Invitar al paciente</button><span id="portalMsg" class="hint" role="status"></span></div>`;$('bPortalNew').onclick=portalInvite;return}
+ let d=null,pesos=[];try{const s=await portalRef(portalTok).get();d=s.exists?s.data():null;if(d){const ps=await portalRef(portalTok).collection('pesos').get();pesos=ps.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.f).localeCompare(String(b.f)))}}catch(e){}
+ if(!d){box.innerHTML=`<p class="hint">No se encuentra el acceso de este paciente (puede que se haya quitado).</p><div class="tools"><button class="btn t" type="button" id="bPortalNew">Crear una invitación nueva</button><span id="portalMsg" class="hint" role="status"></span></div>`;$('bPortalNew').onclick=()=>{portalTok=null;portalInvite()};return}
+ const url=portalUrl(portalTok),txt=`Hola${d.nombre?' '+d.nombre:''}, aquí tienes tu plan de alimentación. Ábrelo y crea tu cuenta para verlo cuando quieras: ${url}`;
+ box.innerHTML=`<p>${d.patientUid?`<strong class="ok">Vinculado</strong> con ${esc(d.patientEmail||'la cuenta del paciente')}.`:'<strong>Pendiente:</strong> el paciente todavía no ha abierto la invitación.'} Última actualización del plan: ${fdate(d.actualizado)}.</p>
+  ${d.patientUid?'':`<label>Enlace de invitación (personal, no lo compartas con nadie más)<input id="portalUrl" readonly value="${esc(url)}"></label>`}
+  <div class="tools">${d.patientUid?'':`<button class="btn s" type="button" id="bPortalCopy">Copiar el enlace</button><a class="btn s" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn s" href="mailto:?subject=${encodeURIComponent('Tu plan de alimentación')}&body=${encodeURIComponent(txt)}">Enviar por correo</a>`}<button class="btn t" type="button" id="bPortalUpd">Actualizar con el menú actual</button><button class="btn s" type="button" id="bPortalDel">Quitar el acceso</button><span id="portalMsg" class="hint" role="status"></span></div>
+  <p class="hint">Cuando descargas el PDF o guardas el plan en el historial, el portal se actualiza solo.</p>
+  <h4>Pesos que ha apuntado el paciente</h4>${pesos.length?`<table class="stack"><thead><tr><th>Fecha</th><th class="n">Peso</th><th>Nota</th><th></th></tr></thead><tbody>${pesos.map((p,i)=>`<tr><td>${fdate(p.f)}</td><td class="n">${fmt(p.p,1)} kg</td><td>${esc(p.nota||'')}</td><td>${visits.some(v=>v.f===p.f)?'<span class="hint">ya en revisiones</span>':`<button class="btn s" type="button" data-ppv="${i}" style="min-height:36px;padding:0 10px">Pasar a revisiones</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Todavía no ha apuntado ningún peso.</p>'}`;
+ if($('bPortalCopy'))$('bPortalCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);portalMsg('Enlace copiado.')}catch(e){$('portalUrl').select();portalMsg('Selecciona el enlace y cópialo.')}};
+ $('bPortalUpd').onclick=async()=>{if(!canDeliver()){portalMsg('Antes, revisa el menú en la hoja Menú y marca la casilla «He revisado este menú».');return}portalMsg('Actualizando…');if(await portalUpdate(false))renderPortal()};
+ $('bPortalDel').onclick=portalRevoke;
+ box.querySelectorAll('[data-ppv]').forEach(b=>b.onclick=()=>{const p=pesos[+b.dataset.ppv];visits=visits.filter(v=>v.f!==p.f);visits.push({f:p.f,p:p.p,cin:null,g:null,a:null,n:('Apuntado por el paciente'+(p.nota?': '+p.nota:'')).slice(0,500)});visits.sort((a,b)=>a.f.localeCompare(b.f));renderProg();autoSave();portalMsg(`Peso del ${fdate(p.f)} añadido a las revisiones.`)})}
+function renderProg(){renderIng();renderLabs();renderPortal();renderProg0();const box=$('prog'),h=nextPlanHtml();if(!h)return;box.insertAdjacentHTML('afterbegin',h);
  $('bNextPlan').onclick=()=>goto(5,1);if($('bNewMenu'))$('bNewMenu').onclick=()=>{const lp=planes[planes.length-1];seed=(lp.seed||0)+1;swaps={};portionEdits={};render();renderProg();autoSave()}}
 function renderProg0(){
  const c=calc(),box=$('prog');if(!$('vPeso').value&&c.P>0)$('vPeso').placeholder=String(c.P).replace('.',',');
@@ -1583,13 +1619,13 @@ let col=null,rows=[],curId=null,curVersion=null;
 const downloadBlob=(blob,file)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 const msg=t=>{$('saveMsg').textContent=t};
 function snapshot(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);o.fa=$('fa').value;o.obj=obj();FLAGS.forEach(f=>o['fl_'+f.id]=$('fl_'+f.id).checked);ALERG.forEach(([id])=>o['al_'+id]=$('al_'+id).checked);
- o.progOn=$('progOn').checked;o.manualFlags=[...manualFlags];o.exD=[0,1,2,3,4,5,6].filter(i=>$('ex_'+i).checked);o.pat2=PAT.filter(p=>$('p2_'+p.id)?.checked).map(p=>p.id);o.visitas=visits;o.ingestas=ingestas;o.analiticas=labs;o.planes=planes;o.swaps=swaps;o.portionEdits=portionEdits;
+ o.progOn=$('progOn').checked;o.manualFlags=[...manualFlags];o.exD=[0,1,2,3,4,5,6].filter(i=>$('ex_'+i).checked);o.pat2=PAT.filter(p=>$('p2_'+p.id)?.checked).map(p=>p.id);o.visitas=visits;o.portal=portalTok;o.ingestas=ingestas;o.analiticas=labs;o.planes=planes;o.swaps=swaps;o.portionEdits=portionEdits;
  o.dislikes=[...document.querySelectorAll('#dislikeBox input:checked')].map(e=>e.dataset.t);o.fg=$('fg')?.value??null;o.diu=$('diu')?.value??null;o.renalGuia=$('renalGuia')?.value??null;o.diabPatron=$('diabPatron')?.value??null;o.seed=seed;o.iaFijos=iaFijos;o.iaLibres=iaLibres;o.iaTexto=$('iaTexto').value.slice(0,2000);o.saved=new Date().toLocaleString('es-ES');return o}
 const setSel=(id,v)=>{const e=$(id);if(e&&[...e.options].some(x=>x.value===String(v)))e.value=String(v)};
 function load(o){resetForm(true);FIELDS.forEach(k=>{const e=$(k);if(o[k]==null||!e)return;if(e.tagName==='SELECT')setSel(k,o[k]);else e.value=String(o[k]).slice(0,300)});fillFA();setSel('fa',o.fa||'lig');$(o.obj==='perder'?'objPerder':o.obj==='ganar'?'objGanar':'objMant').checked=true;$('progOn').checked=o.progOn!==false;
  (Array.isArray(o.pat2)?o.pat2:[]).forEach(id=>{const e=$('p2_'+id);if(e)e.checked=true});
  state.fg=o.fg;state.diu=o.diu;state.renalGuia=o.renalGuia;state.diabPatron=o.diabPatron;patExtra();FLAGS.forEach(f=>{if(Array.isArray(o.manualFlags)?o.manualFlags.includes(f.id):!!o['fl_'+f.id])manualFlags.add(f.id)});setFlagsFromPat();ALERG.forEach(([id])=>$('al_'+id).checked=!!o['al_'+id]);
- [0,1,2,3,4,5,6].forEach(i=>$('ex_'+i).checked=Array.isArray(o.exD)&&o.exD.includes(i));visits=Array.isArray(o.visitas)?o.visitas.slice():[];ingestas=cleanIng(o.ingestas);labs=cleanLabs(o.analiticas);planes=Array.isArray(o.planes)?o.planes.slice():[];swaps={...(o.swaps||{})};portionEdits=cleanPortions(o.portionEdits);
+ [0,1,2,3,4,5,6].forEach(i=>$('ex_'+i).checked=Array.isArray(o.exD)&&o.exD.includes(i));visits=Array.isArray(o.visitas)?o.visitas.slice():[];ingestas=cleanIng(o.ingestas);labs=cleanLabs(o.analiticas);portalTok=typeof o.portal==='string'&&/^[a-z0-9]{30,64}$/.test(o.portal)?o.portal:null;planes=Array.isArray(o.planes)?o.planes.slice():[];swaps={...(o.swaps||{})};portionEdits=cleanPortions(o.portionEdits);
  document.querySelectorAll('#dislikeBox input').forEach(e=>e.checked=Array.isArray(o.dislikes)&&o.dislikes.includes(e.dataset.t));seed=o.seed||0;iaFijos=cleanFijos(o.iaFijos);iaLibres=cleanLibres(o.iaLibres);iaPrev=null;$('iaTexto').value=typeof o.iaTexto==='string'?o.iaTexto.slice(0,2000):'';$('iaMsg').textContent='';$('bIAundo').hidden=true;renderIaRules();last=null;goto(4,1);renderProg()}
 function results(){const q=norm($('pSearch').value),box=$('pRes');
  if(!col){box.innerHTML='<p class="hint" style="padding:8px">Inicia sesión para ver tus pacientes.</p>';box.hidden=false;return}
@@ -1600,7 +1636,7 @@ $('pSearch').addEventListener('input',results);$('pSearch').addEventListener('fo
 $('pSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){$('pRes').hidden=true}if(e.key==='Enter'){e.preventDefault();$('pRes').querySelector('button')?.click()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('pRes').hidden=true});
 let formEpoch=0,saving=false;
-function resetForm(keepView){formEpoch++;iaFijos=[];iaLibres=[];iaPrev=null;if($('iaTexto'))$('iaTexto').value='';if($('iaMsg'))$('iaMsg').textContent='';if($('bIAundo'))$('bIAundo').hidden=true;if($('iaRules'))$('iaRules').innerHTML='';manualFlags.clear();curId=null;curVersion=null;planes=[];swaps={};portionEdits={};visits=[];ingestas=[];labs=[];seed=0;$('pSearch').value='';
+function resetForm(keepView){formEpoch++;iaFijos=[];iaLibres=[];iaPrev=null;if($('iaTexto'))$('iaTexto').value='';if($('iaMsg'))$('iaMsg').textContent='';if($('bIAundo'))$('bIAundo').hidden=true;if($('iaRules'))$('iaRules').innerHTML='';manualFlags.clear();curId=null;curVersion=null;planes=[];swaps={};portionEdits={};visits=[];ingestas=[];labs=[];portalTok=null;seed=0;$('pSearch').value='';
  FIELDS.forEach(k=>{const e=$(k);if(!e)return;if(e.tagName==='SELECT')e.selectedIndex=0;else e.value=''});
  const d=new Date();$('inicio').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  $('sexo').value='M';fillFA();$('fa').value='lig';$('ritmo').value='500';$('tomas').value='5';$('exTipo').value='gym';$('exMin').value='60';$('iddsi').value='4';$('iddsiL').value='0';
@@ -1621,7 +1657,7 @@ addEventListener('beforeunload',e=>{if(dirty||saving){e.preventDefault();e.retur
 $('bSave').addEventListener('click',()=>save(false));
 $('bDel').addEventListener('click',async()=>{const id=curId;if(saving){msg('Espera a que termine el guardado.');return}if(!id||!col){msg('Busca y abre primero un paciente.');return}
  const b=$('bDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='Borrar'},4000);return}
- b.dataset.c='';b.textContent='Borrar';try{await Store.del(id);resetForm();goto(0,-1);msg('Paciente borrado.')}catch(e){msg('No se pudo borrar.')}});
+ b.dataset.c='';b.textContent='Borrar';try{if(portalTok&&portalOn()){try{const ref=portalRef(portalTok),ps=await ref.collection('pesos').get();await Promise.all(ps.docs.map(d=>d.ref.delete()));await ref.delete()}catch(e){}}await Store.del(id);resetForm();goto(0,-1);msg('Paciente borrado.')}catch(e){msg('No se pudo borrar.')}});
 renderProg();
 document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault(),true));
 /* ---------- Almacenamiento: Firebase (con cuentas) o solo este ordenador ---------- */
@@ -1651,7 +1687,7 @@ function cleanPatient(d){
  if(Array.isArray(d.manualFlags))o.manualFlags=d.manualFlags.filter(x=>FLAGS.some(f=>f.id===x));
  o.pat2=Array.isArray(d.pat2)?d.pat2.filter(x=>PAT.some(p=>p.id===x)):[];
  o.dislikes=Array.isArray(d.dislikes)?d.dislikes.filter(x=>typeof x==='string').map(x=>x.slice(0,60)).slice(0,100):[];
- o.ingestas=cleanIng(d.ingestas);o.analiticas=cleanLabs(d.analiticas);o.seed=Number.isInteger(d.seed)&&d.seed>=0&&d.seed<1e6?d.seed:0;o.iaFijos=cleanFijos(d.iaFijos);o.iaLibres=cleanLibres(d.iaLibres);if(typeof d.iaTexto==='string')o.iaTexto=d.iaTexto.slice(0,2000);
+ o.ingestas=cleanIng(d.ingestas);if(typeof d.portal==='string'&&/^[a-z0-9]{30,64}$/.test(d.portal))o.portal=d.portal;o.analiticas=cleanLabs(d.analiticas);o.seed=Number.isInteger(d.seed)&&d.seed>=0&&d.seed<1e6?d.seed:0;o.iaFijos=cleanFijos(d.iaFijos);o.iaLibres=cleanLibres(d.iaLibres);if(typeof d.iaTexto==='string')o.iaTexto=d.iaTexto.slice(0,2000);
  o.portionEdits=cleanPortions(d.portionEdits);o.swaps={};if(d.swaps&&typeof d.swaps==='object')Object.entries(d.swaps).slice(0,200).forEach(([k,v])=>{if(/^[0-6]\|[A-Za-zñáéíóú ]{3,25}(\|[12])?$/.test(k)&&Number.isInteger(v)&&v>=0&&v<1000)o.swaps[k]=v});
  o.visitas=Array.isArray(d.visitas)?d.visitas.slice(0,500).map(v=>v&&typeof v==='object'&&ISO.test(v.f)&&nm(v.p,20,400)!=null?{f:v.f,p:v.p,cin:nm(v.cin,30,250),g:nm(v.g,1,80),a:nm(v.a,0,10),n:str(v.n,500)||''}:null).filter(Boolean):[];
  if(typeof d.progOn==='boolean')o.progOn=d.progOn;
